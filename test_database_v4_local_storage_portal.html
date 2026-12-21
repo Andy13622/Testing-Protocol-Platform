@@ -1,0 +1,2102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test Database V4 • Local Storage Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS for real .xlsx export (graceful CSV fallback if offline/blocked) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-navy: #0a1220;
+      --surface-card: #111c2f;
+      --surface-input: #0b1426;
+      --border-slate: #1e2d46;
+      --accent-teal: #2dd4bf;
+      --accent-teal-dark: #14b8a6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-navy);
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(20, 184, 166, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 10%, rgba(56, 189, 248, 0.06), transparent 35%);
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1426;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e2d46;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #33476b;
+    }
+
+    .card-surface {
+      background-color: var(--surface-card);
+      border: 1px solid var(--border-slate);
+    }
+
+    .input-surface {
+      background-color: var(--surface-input);
+      border: 1px solid var(--border-slate);
+      color: #f1f5f9;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input-surface:focus {
+      outline: none;
+      border-color: var(--accent-teal-dark);
+      box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.15);
+    }
+
+    .glow-dot {
+      box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.2), 0 0 10px rgba(45, 212, 191, 0.85);
+    }
+    .glow-dot-idle {
+      box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.15);
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-in {
+      animation: fadeInUp 0.2s ease-out forwards;
+    }
+
+    /* =====================================================================
+       PRINT / EXPORT PDF STYLES
+       Clean white report format hiding all interactive UI chrome
+       ===================================================================== */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 12mm;
+      }
+
+      html, body {
+        background: #ffffff !important;
+        background-image: none !important;
+        color: #0f172a !important;
+        font-size: 10pt !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      #printHeader {
+        display: block !important;
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #0f172a;
+      }
+
+      .card-surface {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        color: #0f172a !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      #cardsContainer {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 10px !important;
+      }
+
+      #tableContainer {
+        border: 1px solid #cbd5e1 !important;
+      }
+
+      #tableContainer table {
+        color: #0f172a !important;
+        font-size: 8.5pt !important;
+      }
+
+      #tableContainer thead {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+      }
+
+      #tableContainer th, #tableContainer td {
+        border-color: #cbd5e1 !important;
+        color: #0f172a !important;
+      }
+
+      .print-kv-box {
+        background: #f8fafc !important;
+        border: 1px solid #e2e8f0 !important;
+        color: #0f172a !important;
+      }
+
+      .print-muted {
+        color: #475569 !important;
+      }
+
+      .print-strong {
+        color: #0f172a !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-teal-500/30 selection:text-teal-200">
+  <!-- Main Application Shell -->
+  <div class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- Dedicated Print-Only Report Header -->
+    <div id="printHeader" class="hidden">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h1 class="text-xl font-bold text-slate-900">Test Database V4 — Export Report</h1>
+          <p id="printMetaLine" class="text-xs text-slate-600 mt-1"></p>
+        </div>
+        <div class="text-right text-xs text-slate-600">
+          <div id="printDateLine"></div>
+          <div id="printFilterLine" class="mt-0.5"></div>
+        </div>
+      </div>
+      <div id="printCostSummary" class="mt-3 p-2.5 rounded border border-slate-300 bg-slate-50 text-xs text-slate-800"></div>
+    </div>
+
+    <!-- 1. Header -->
+    <header class="mb-5 no-print">
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white flex flex-wrap items-baseline gap-2">
+        <span>Test Database</span>
+        <span class="text-xs sm:text-sm font-semibold px-2 py-0.5 rounded-md bg-teal-500/15 text-[#2dd4bf] border border-teal-500/30">V4</span>
+      </h1>
+      <p class="text-xs sm:text-sm text-[#94a3b8] mt-1.5">
+        Local Independent Storage &bull; Multi-Select Filters &bull; Hidden Until Search &bull; Total Cost Summary &bull; Excel &amp; PDF Export
+      </p>
+    </header>
+
+    <!-- 2. Top Action Bar -->
+    <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 mb-6 no-print">
+      <!-- Storage Status Pill -->
+      <div
+        id="storageStatusPill"
+        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-[#14b8a6]/70 bg-[#14b8a6]/10 text-[#2dd4bf] select-none"
+        title="Data is stored locally in your browser's independent storage space (IndexedDB / localStorage) and stays on your device. Never uploaded to any server."
+      >
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <ellipse cx="12" cy="5" rx="9" ry="3"/>
+          <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+          <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+        </svg>
+        <span id="storagePillText">Local Independent Storage</span>
+      </div>
+
+      <!-- Import Mode Dropdown -->
+      <div class="inline-flex items-center gap-2">
+        <label for="importModeSelect" class="text-xs sm:text-sm text-[#94a3b8] whitespace-nowrap">Import Mode:</label>
+        <select
+          id="importModeSelect"
+          class="input-surface rounded-lg px-3 py-2 text-xs sm:text-sm font-medium pr-8 cursor-pointer"
+        >
+          <option value="merge">Append / Merge</option>
+          <option value="replace">Replace All</option>
+        </select>
+      </div>
+
+      <!-- Hidden File Input -->
+      <input
+        id="fileInput"
+        type="file"
+        accept=".csv,.json,text/csv,application/json"
+        class="hidden"
+      />
+
+      <!-- Load CSV / JSON Button -->
+      <button
+        id="loadFileBtn"
+        type="button"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-[#14b8a6] bg-[#0f2933] hover:bg-[#143742] text-[#5eead4] transition-colors cursor-pointer"
+      >
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        <span>Load CSV / JSON</span>
+      </button>
+
+      <!-- Show All Tests (Cards) Button -->
+      <button
+        id="showAllBtn"
+        type="button"
+        disabled
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-sky-500/50 bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-sky-500/15"
+      >
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+        <span id="showAllBtnLabel">Show All Tests (Cards)</span>
+      </button>
+
+      <!-- View Raw Data Button -->
+      <button
+        id="viewRawBtn"
+        type="button"
+        disabled
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-[#33476b] bg-[#1e2d4a] hover:bg-[#273a5e] text-slate-100 transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-[#1e2d4a]"
+      >
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+        <span>View Raw Data</span>
+      </button>
+
+      <!-- Export Excel Button -->
+      <button
+        id="exportExcelBtn"
+        type="button"
+        disabled
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-emerald-500/50 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-emerald-500/15"
+      >
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>Export Excel</span>
+      </button>
+
+      <!-- Export PDF Button -->
+      <button
+        id="exportPdfBtn"
+        type="button"
+        disabled
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-indigo-500/50 bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-200 transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-indigo-500/15"
+      >
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 6 2 18 2 18 9"/>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+          <rect x="6" y="14" width="12" height="8"/>
+        </svg>
+        <span>Export PDF</span>
+      </button>
+
+      <!-- Clear Data Button -->
+      <button
+        id="resetAllBtn"
+        type="button"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 transition-colors cursor-pointer"
+        title="Remove all stored records and raw data from independent storage"
+      >
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+          <path d="M10 11v6"/>
+          <path d="M14 11v6"/>
+          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+        </svg>
+        <span>Clear Data</span>
+      </button>
+    </div>
+
+    <!-- 3. Status & Total Cost KPI Strip -->
+    <section class="card-surface rounded-xl px-4 sm:px-5 py-3.5 mb-5 space-y-3 no-print">
+      <!-- Top Row: File Status & Displayed Count -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-slate-500 glow-dot-idle shrink-0"></span>
+          <span id="statusText" class="text-xs sm:text-sm font-medium text-slate-300 truncate">
+            No file loaded &bull; Load a CSV or JSON file to begin
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3 shrink-0 justify-between sm:justify-end">
+          <span id="displayCountText" class="text-xs sm:text-sm text-[#94a3b8]">
+            0 of 0 tests displayed (hidden until search)
+          </span>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Dynamic Total Cost Summary (based strictly on displayed results) -->
+      <div id="totalCostStrip" class="border-t border-[#1e2d46] pt-3">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-teal-400 shrink-0">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="1" x2="12" y2="23"/>
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+            </svg>
+            <span>Total Cost (Displayed Results)</span>
+          </div>
+
+          <div id="totalCostMetrics" class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="px-3 py-1.5 rounded-lg bg-[#0b1426] border border-[#1e2d46] text-[#94a3b8]">
+              Search or click "Show All Tests (Cards)" to calculate total cost
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Search & Multi-Select Filter Panel -->
+    <section class="card-surface rounded-xl p-4 sm:p-5 mb-6 no-print space-y-4">
+      <!-- Top Row: Search Inputs & Clear Filters -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
+        <!-- Search Keyword -->
+        <div class="md:col-span-6">
+          <label for="searchInput" class="block text-[11px] font-semibold uppercase tracking-wider text-[#94a3b8] mb-2">
+            Search Keyword (All Fields)
+          </label>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Search substance, test item, standard, method, notes..."
+            class="input-surface w-full rounded-lg px-3.5 py-2.5 text-sm placeholder:text-slate-500"
+          />
+        </div>
+
+        <!-- Category Keyword -->
+        <div class="md:col-span-4">
+          <label for="categoryKeywordInput" class="block text-[11px] font-semibold uppercase tracking-wider text-[#94a3b8] mb-2">
+            Category Keyword
+          </label>
+          <input
+            id="categoryKeywordInput"
+            type="text"
+            placeholder="e.g. Heavy Metals, Chair..."
+            class="input-surface w-full rounded-lg px-3.5 py-2.5 text-sm placeholder:text-slate-500"
+          />
+        </div>
+
+        <!-- Clear Filters -->
+        <div class="md:col-span-2">
+          <button
+            id="clearFiltersBtn"
+            type="button"
+            class="w-full px-3 py-2.5 rounded-lg text-xs font-semibold bg-[#254473] hover:bg-[#2d538c] text-white border border-blue-400/30 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            Clear Filters
+          </button>
+        </div>
+      </div>
+
+      <!-- Multi-Select Filter Pill Groups -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-3 border-t border-[#1e2d46]">
+        <!-- Filter by Type (Multi-select pills) -->
+        <div class="lg:col-span-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#94a3b8]">
+              Filter by Type (Multi-Select)
+            </span>
+            <span id="typeSelectedCount" class="text-[11px] text-teal-400 font-medium hidden"></span>
+          </div>
+          <div id="typeFilterPills" class="flex flex-wrap gap-1.5 min-h-[34px] items-center">
+            <span class="text-xs text-slate-500">No types loaded</span>
+          </div>
+        </div>
+
+        <!-- Filter by Category (Multi-select pills) -->
+        <div class="lg:col-span-8">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#94a3b8]">
+              Filter by Category (Multi-Select)
+            </span>
+            <span id="categorySelectedCount" class="text-[11px] text-indigo-300 font-medium hidden"></span>
+          </div>
+          <div id="categoryFilterPills" class="flex flex-wrap gap-1.5 min-h-[34px] items-center">
+            <span class="text-xs text-slate-500">No categories loaded</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-row: Supplier Info Toggle & View Toggle -->
+      <div class="pt-3 border-t border-[#1e2d46] flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-4">
+          <span class="text-xs text-[#94a3b8]">
+            Cards View displays <strong class="text-slate-200 font-medium">every non-empty field</strong> with zero truncation.
+          </span>
+
+          <!-- Subtle Supplier Info Toggle (unchecked by default) -->
+          <label class="inline-flex items-center gap-2 text-xs text-[#94a3b8] hover:text-slate-200 cursor-pointer select-none">
+            <input
+              id="showSuppliersToggle"
+              type="checkbox"
+              class="w-3.5 h-3.5 rounded border-slate-600 bg-[#0b1426] text-teal-500 focus:ring-teal-500/40 cursor-pointer accent-teal-500"
+            />
+            <span>Show supplier info</span>
+          </label>
+        </div>
+
+        <div class="inline-flex rounded-lg border border-[#1e2d46] bg-[#0b1426] p-0.5">
+          <button
+            id="cardViewBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-md text-xs font-semibold bg-[#1e2d4a] text-[#2dd4bf] transition-colors cursor-pointer"
+          >
+            Cards View
+          </button>
+          <button
+            id="tableViewBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-md text-xs font-semibold text-[#94a3b8] hover:text-slate-200 transition-colors cursor-pointer"
+          >
+            Table View
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Main Results Area -->
+    <main id="resultsArea">
+      <!-- State 1: No Data Loaded -->
+      <div id="noDataLoadedState" class="card-surface rounded-xl px-6 py-16 sm:py-20 text-center no-print">
+        <div class="w-12 h-12 mx-auto mb-4 rounded-xl bg-[#0b1426] border border-[#1e2d46] flex items-center justify-center text-[#94a3b8]">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <h2 class="text-base sm:text-lg font-semibold text-white mb-1.5">
+          No Data Loaded
+        </h2>
+        <p class="text-xs sm:text-sm text-[#94a3b8] max-w-xl mx-auto">
+          Click <span class="text-[#5eead4] font-medium">'Load CSV / JSON'</span> to load a Chemical Test or Mechanical Test file into local independent storage. No supplier information is loaded by default.
+        </p>
+      </div>
+
+      <!-- State 2: Default Hidden State (after file is loaded) -->
+      <div id="emptyHiddenState" class="hidden card-surface rounded-xl px-6 py-16 sm:py-20 text-center no-print">
+        <div class="w-12 h-12 mx-auto mb-4 rounded-xl bg-[#0b1426] border border-[#1e2d46] flex items-center justify-center text-[#2dd4bf]/80">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </div>
+        <h2 class="text-base sm:text-lg font-semibold text-white mb-1.5">
+          Tests Are Hidden by Default
+        </h2>
+        <p class="text-xs sm:text-sm text-[#94a3b8] max-w-xl mx-auto">
+          Enter a search keyword, toggle one or more <span class="text-slate-200 font-medium">Type</span> or <span class="text-slate-200 font-medium">Category</span> filter buttons, or click <span class="text-sky-300 font-medium">'Show All Tests (Cards)'</span> to display matching tests.
+        </p>
+      </div>
+
+      <!-- No Matches State -->
+      <div id="noMatchesState" class="hidden card-surface rounded-xl px-6 py-14 text-center no-print">
+        <h2 class="text-base font-semibold text-white mb-1">No Matching Tests Found</h2>
+        <p class="text-xs sm:text-sm text-[#94a3b8]">
+          Try adjusting your search keyword, Type filter buttons, or Category filter buttons.
+        </p>
+      </div>
+
+      <!-- Cards Results Container -->
+      <div id="cardsContainer" class="hidden grid grid-cols-1 xl:grid-cols-2 gap-4"></div>
+
+      <!-- Table Results Container -->
+      <div id="tableContainer" class="hidden card-surface rounded-xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-[#0b1426] border-b border-[#1e2d46] text-[11px] uppercase tracking-wider text-[#94a3b8]">
+              <tr>
+                <th class="px-4 py-3 font-semibold whitespace-nowrap">Type</th>
+                <th class="px-4 py-3 font-semibold whitespace-nowrap">Category</th>
+                <th class="px-4 py-3 font-semibold min-w-[220px]">Test Name / Substance</th>
+                <th class="px-4 py-3 font-semibold min-w-[160px]">Method / Standard</th>
+                <th class="px-4 py-3 font-semibold whitespace-nowrap">Cost Summary</th>
+                <th class="px-4 py-3 font-semibold whitespace-nowrap">Lead Time</th>
+                <th class="px-4 py-3 font-semibold whitespace-nowrap">Source File</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody" class="divide-y divide-[#1e2d46]/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- Subtle Local Storage Privacy Footer -->
+    <footer class="mt-8 text-center text-[11px] text-slate-500 no-print">
+      Storage &amp; privacy notice: Data is stored strictly inside your browser's local independent storage space (IndexedDB / localStorage) on this device. No external servers are used, and no supplier information is shown by default.
+    </footer>
+  </div>
+
+  <!-- 6. Raw Data Viewer Modal -->
+  <div
+    id="rawDataModal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-sm no-print"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="rawModalTitle"
+  >
+    <div class="card-surface rounded-2xl w-full max-w-6xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-[#1e2d46] flex flex-wrap items-center justify-between gap-3 bg-[#0e172a]">
+        <div>
+          <h2 id="rawModalTitle" class="text-base sm:text-lg font-semibold text-white flex items-center gap-2">
+            <span>Raw Data Viewer</span>
+            <span id="rawFileMetaBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-300 border border-teal-500/30">
+              Stored Locally
+            </span>
+          </h2>
+          <p class="text-xs text-[#94a3b8] mt-0.5">
+            Exact loaded columns, rows, and raw file text from the most recent file.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="inline-flex rounded-lg border border-[#1e2d46] bg-[#0b1426] p-0.5">
+            <button
+              id="rawTabTableBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-md text-xs font-semibold bg-[#1e2d4a] text-[#2dd4bf] cursor-pointer"
+            >
+              Raw Table
+            </button>
+            <button
+              id="rawTabTextBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-md text-xs font-semibold text-[#94a3b8] hover:text-slate-200 cursor-pointer"
+            >
+              Raw Text / JSON
+            </button>
+          </div>
+          <button
+            id="closeRawModalBtn"
+            type="button"
+            class="p-2 rounded-lg text-[#94a3b8] hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            aria-label="Close Raw Data Viewer"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="flex-1 overflow-auto p-4 sm:p-5 bg-[#0a1220]">
+        <div id="rawTableTab" class="overflow-x-auto rounded-lg border border-[#1e2d46]">
+          <table class="w-full text-left text-xs">
+            <thead id="rawTableHead" class="bg-[#111c2f] text-slate-300 sticky top-0 z-10 border-b border-[#1e2d46]"></thead>
+            <tbody id="rawTableBody" class="divide-y divide-[#1d2b45] text-slate-300 bg-[#0b1426]"></tbody>
+          </table>
+        </div>
+
+        <div id="rawTextTab" class="hidden">
+          <div class="flex items-center justify-between mb-2">
+            <span id="rawTextStats" class="text-xs text-[#94a3b8]"></span>
+            <button
+              id="copyRawTextBtn"
+              type="button"
+              class="px-3 py-1 rounded-md text-xs font-medium bg-[#1e2d4a] hover:bg-[#273a5e] text-slate-200 border border-[#33476b] cursor-pointer"
+            >
+              Copy Text
+            </button>
+          </div>
+          <pre
+            id="rawTextPre"
+            class="w-full p-4 rounded-lg border border-[#1e2d46] bg-[#0b1426] text-slate-300 text-xs font-mono whitespace-pre overflow-auto max-h-[62vh] leading-relaxed"
+          ></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none no-print"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // PERSISTENT INDEPENDENT STORAGE (IndexedDB with localStorage fallback)
+      // =========================================================================
+      const IDB_NAME = 'TestDatabaseV4_Store';
+      const IDB_VERSION = 1;
+      const IDB_STORE = 'portalState';
+      const IDB_KEY = 'currentData';
+      const LS_KEY = 'TestDatabaseV4_FallbackState';
+
+      function openIDB() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) {
+            reject(new Error('IndexedDB not supported'));
+            return;
+          }
+          const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE);
+            }
+          };
+          req.onsuccess = (e) => resolve(e.target.result);
+          req.onerror = (e) => reject(e.target.error || new Error('IndexedDB open error'));
+        });
+      }
+
+      async function savePersistedState(payload) {
+        try {
+          const db = await openIDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            const store = tx.objectStore(IDB_STORE);
+            const putReq = store.put(payload, IDB_KEY);
+            putReq.onsuccess = () => resolve();
+            putReq.onerror = () => reject(putReq.error);
+          });
+          db.close();
+          // Ensure stale fallback is cleared if IndexedDB succeeded
+          try { localStorage.removeItem(LS_KEY); } catch (_) {}
+          return 'IndexedDB';
+        } catch (err) {
+          console.warn('IndexedDB save failed, trying localStorage fallback:', err);
+          try {
+            localStorage.setItem(LS_KEY, JSON.stringify(payload));
+            return 'localStorage';
+          } catch (lsErr) {
+            console.warn('localStorage fallback save failed:', lsErr);
+            return null;
+          }
+        }
+      }
+
+      async function loadPersistedState() {
+        try {
+          const db = await openIDB();
+          const data = await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const store = tx.objectStore(IDB_STORE);
+            const getReq = store.get(IDB_KEY);
+            getReq.onsuccess = () => resolve(getReq.result || null);
+            getReq.onerror = () => reject(getReq.error);
+          });
+          db.close();
+          if (data) return { data, source: 'IndexedDB' };
+        } catch (err) {
+          console.warn('IndexedDB load failed, checking localStorage fallback:', err);
+        }
+
+        try {
+          const raw = localStorage.getItem(LS_KEY);
+          if (raw) return { data: JSON.parse(raw), source: 'localStorage' };
+        } catch (lsErr) {
+          console.warn('localStorage fallback load failed:', lsErr);
+        }
+        return { data: null, source: null };
+      }
+
+      async function clearPersistedState() {
+        try {
+          const db = await openIDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            const store = tx.objectStore(IDB_STORE);
+            const clearReq = store.clear();
+            clearReq.onsuccess = () => resolve();
+            clearReq.onerror = () => reject(clearReq.error);
+          });
+          db.close();
+        } catch (err) {
+          console.warn('IndexedDB clear failed:', err);
+        }
+
+        try {
+          localStorage.removeItem(LS_KEY);
+        } catch (lsErr) {
+          console.warn('localStorage clear failed:', lsErr);
+        }
+      }
+
+      // Supplier column detection (hidden by default unless user checks "Show supplier info")
+      const SUPPLIER_COL_REGEX = /(supplier|vendor|lab\s*name|laboratory|testing\s*lab|供应商|实验室|检测机构)/i;
+
+      function isSupplierColumn(colName) {
+        return SUPPLIER_COL_REGEX.test(String(colName || ''));
+      }
+
+      // =========================================================================
+      // APPLICATION STATE (Hydrated from Independent Storage on load)
+      // =========================================================================
+      const state = {
+        records: [],              // Normalized records preserving EVERY original field
+        loadedFiles: [],          // List of loaded file names
+        rawHeaders: [],           // Raw headers of most recently loaded file
+        rawRows: [],              // Raw rows of most recently loaded file
+        rawFileText: '',          // Exact raw text of most recently loaded file
+        lastFileName: '',
+        lastImportMode: '',
+        lastLoadedAt: '',
+        showAll: false,
+        showSuppliers: false,     // Default: NO supplier info shown
+        selectedTypes: new Set(), // Multi-select Type filters
+        selectedCats: new Set(),  // Multi-select Category filters
+        viewMode: 'cards',        // 'cards' | 'table'
+        rawTab: 'table',          // 'table' | 'text'
+        lastFiltered: []          // Currently matched/displayed records for export
+      };
+
+      const els = {
+        fileInput: document.getElementById('fileInput'),
+        loadFileBtn: document.getElementById('loadFileBtn'),
+        showAllBtn: document.getElementById('showAllBtn'),
+        showAllBtnLabel: document.getElementById('showAllBtnLabel'),
+        importModeSelect: document.getElementById('importModeSelect'),
+        viewRawBtn: document.getElementById('viewRawBtn'),
+        exportExcelBtn: document.getElementById('exportExcelBtn'),
+        exportPdfBtn: document.getElementById('exportPdfBtn'),
+        resetAllBtn: document.getElementById('resetAllBtn'),
+        storagePillText: document.getElementById('storagePillText'),
+        statusDot: document.getElementById('statusDot'),
+        statusText: document.getElementById('statusText'),
+        displayCountText: document.getElementById('displayCountText'),
+        totalCostMetrics: document.getElementById('totalCostMetrics'),
+        cardViewBtn: document.getElementById('cardViewBtn'),
+        tableViewBtn: document.getElementById('tableViewBtn'),
+        searchInput: document.getElementById('searchInput'),
+        categoryKeywordInput: document.getElementById('categoryKeywordInput'),
+        typeFilterPills: document.getElementById('typeFilterPills'),
+        categoryFilterPills: document.getElementById('categoryFilterPills'),
+        typeSelectedCount: document.getElementById('typeSelectedCount'),
+        categorySelectedCount: document.getElementById('categorySelectedCount'),
+        showSuppliersToggle: document.getElementById('showSuppliersToggle'),
+        clearFiltersBtn: document.getElementById('clearFiltersBtn'),
+        noDataLoadedState: document.getElementById('noDataLoadedState'),
+        emptyHiddenState: document.getElementById('emptyHiddenState'),
+        noMatchesState: document.getElementById('noMatchesState'),
+        cardsContainer: document.getElementById('cardsContainer'),
+        tableContainer: document.getElementById('tableContainer'),
+        tableBody: document.getElementById('tableBody'),
+        rawDataModal: document.getElementById('rawDataModal'),
+        rawFileMetaBadge: document.getElementById('rawFileMetaBadge'),
+        rawTabTableBtn: document.getElementById('rawTabTableBtn'),
+        rawTabTextBtn: document.getElementById('rawTabTextBtn'),
+        closeRawModalBtn: document.getElementById('closeRawModalBtn'),
+        rawTableTab: document.getElementById('rawTableTab'),
+        rawTableHead: document.getElementById('rawTableHead'),
+        rawTableBody: document.getElementById('rawTableBody'),
+        rawTextTab: document.getElementById('rawTextTab'),
+        rawTextPre: document.getElementById('rawTextPre'),
+        rawTextStats: document.getElementById('rawTextStats'),
+        copyRawTextBtn: document.getElementById('copyRawTextBtn'),
+        printMetaLine: document.getElementById('printMetaLine'),
+        printDateLine: document.getElementById('printDateLine'),
+        printFilterLine: document.getElementById('printFilterLine'),
+        printCostSummary: document.getElementById('printCostSummary'),
+        toastContainer: document.getElementById('toastContainer')
+      };
+
+      // =========================================================================
+      // UTILITY HELPERS
+      // =========================================================================
+      function escapeHtml(value) {
+        if (value === null || value === undefined) return '';
+        return String(value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function formatTimestamp(date) {
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}, ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+      }
+
+      function formatMoney(num, symbol = '') {
+        if (!Number.isFinite(num)) return '—';
+        return `${symbol}${num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      }
+
+      function showToast(message, type = 'info') {
+        const colors = {
+          success: 'border-teal-500/50 bg-[#0f2933] text-teal-200',
+          error: 'border-rose-500/50 bg-[#2a121b] text-rose-200',
+          info: 'border-slate-600/70 bg-[#111c2f] text-slate-200'
+        };
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium animate-fade-in ${colors[type] || colors.info}`;
+        toast.textContent = message;
+        els.toastContainer.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => toast.remove(), 260);
+        }, 3500);
+      }
+
+      // Persist snapshot of state data
+      async function persistCurrentState() {
+        if (state.records.length === 0) {
+          await clearPersistedState();
+          return;
+        }
+        const payload = {
+          records: state.records,
+          loadedFiles: state.loadedFiles,
+          rawHeaders: state.rawHeaders,
+          rawRows: state.rawRows,
+          rawFileText: state.rawFileText,
+          lastFileName: state.lastFileName,
+          lastImportMode: state.lastImportMode,
+          lastLoadedAt: state.lastLoadedAt
+        };
+        const engine = await savePersistedState(payload);
+        if (engine) {
+          els.storagePillText.textContent = `Local Storage (${engine})`;
+        }
+      }
+
+      // =========================================================================
+      // RFC 4180 CSV PARSER (handles quoted commas & embedded newlines)
+      // =========================================================================
+      function parseCSV(text) {
+        const rows = [];
+        let currentRow = [];
+        let currentField = '';
+        let inQuotes = false;
+
+        const input = text.charCodeAt(0) === 0xFEFF ? text.slice(1) : text;
+
+        for (let i = 0; i < input.length; i++) {
+          const char = input[i];
+          const nextChar = input[i + 1];
+
+          if (inQuotes) {
+            if (char === '"') {
+              if (nextChar === '"') {
+                currentField += '"';
+                i++;
+              } else {
+                inQuotes = false;
+              }
+            } else {
+              currentField += char;
+            }
+          } else {
+            if (char === '"') {
+              inQuotes = true;
+            } else if (char === ',') {
+              currentRow.push(currentField);
+              currentField = '';
+            } else if (char === '\r' && nextChar === '\n') {
+              currentRow.push(currentField);
+              rows.push(currentRow);
+              currentRow = [];
+              currentField = '';
+              i++;
+            } else if (char === '\n' || char === '\r') {
+              currentRow.push(currentField);
+              rows.push(currentRow);
+              currentRow = [];
+              currentField = '';
+            } else {
+              currentField += char;
+            }
+          }
+        }
+
+        if (currentField.length > 0 || currentRow.length > 0) {
+          currentRow.push(currentField);
+          rows.push(currentRow);
+        }
+
+        return rows.filter((row) => row.some((cell) => String(cell || '').trim() !== ''));
+      }
+
+      // =========================================================================
+      // SMART HEADER ROW DETECTION
+      // =========================================================================
+      function detectHeaderRowIndex(rows) {
+        const keywords = [
+          'substance', 'test', 'lead time', 'cost', 'usd', 'rmb', 'gbp', 'eur',
+          'ref row', 'method', 'instrument', 'audit', 'status', 'restriction',
+          'composite', 'notes', 'budget', 'category', 'type',
+          '测试', '报价', '民用', '商用', '分组', '产品类别', '标准', '周期', '备注'
+        ];
+
+        const maxScan = Math.min(rows.length, 25);
+        for (let i = 0; i < maxScan; i++) {
+          const row = rows[i];
+          const nonEmptyCells = row.filter((c) => String(c || '').trim() !== '');
+          if (nonEmptyCells.length < 3) continue;
+
+          const joined = nonEmptyCells.join(' ').toLowerCase();
+          const hits = keywords.filter((kw) => joined.includes(kw)).length;
+          if (hits >= 2 || nonEmptyCells.length >= 5) {
+            return i;
+          }
+        }
+        return 0;
+      }
+
+      function cleanHeader(h) {
+        return String(h || '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+      }
+
+      function findColIndex(headersLower, matchGroups) {
+        for (const group of matchGroups) {
+          const idx = headersLower.findIndex((h) => group.every((token) => h.includes(token)));
+          if (idx !== -1) return idx;
+        }
+        return -1;
+      }
+
+      // =========================================================================
+      // SMART COST EXTRACTION
+      // =========================================================================
+      function extractNumbersFromPriceCell(raw) {
+        if (!raw) return { numbers: [], min: null, max: null, hasMultipleTiers: false };
+        const str = String(raw).trim();
+        if (!str || /^(tbd|n\/a|na|-|—|nil|none|待定|无|面议)$/i.test(str)) {
+          return { numbers: [], min: null, max: null, hasMultipleTiers: false };
+        }
+
+        const cleaned = str
+          .replace(/(?:level|tier|class|grade|阶段|级别)\s*\d+\s*[:：\-]?/gi, ' ')
+          .replace(/,/g, '');
+
+        const matches = cleaned.match(/\d+(?:\.\d+)?/g);
+        if (!matches) return { numbers: [], min: null, max: null, hasMultipleTiers: false };
+
+        const numbers = matches
+          .map((m) => parseFloat(m))
+          .filter((n) => Number.isFinite(n) && n >= 0);
+
+        if (numbers.length === 0) {
+          return { numbers: [], min: null, max: null, hasMultipleTiers: false };
+        }
+
+        return {
+          numbers,
+          min: Math.min(...numbers),
+          max: Math.max(...numbers),
+          hasMultipleTiers: numbers.length > 1
+        };
+      }
+
+      function detectType(explicitType, fileName, allTextLower) {
+        if (explicitType && explicitType.trim() !== '') {
+          return explicitType.trim();
+        }
+        const fn = String(fileName || '').toLowerCase();
+        if (fn.includes('mech') || fn.includes('物理') || fn.includes('机械') || fn.includes('家具')) {
+          return 'Mechanical';
+        }
+        if (fn.includes('chem') || fn.includes('化学')) {
+          return 'Chemical';
+        }
+        if (/(民用报价|商用报价|sofa|chair|table|bed|storage|cabinet|en 12520|en 16139|bifma|structural|stability|strength|durability|drop test|mechanical)/.test(allTextLower)) {
+          return 'Mechanical';
+        }
+        if (/(substance|icp-ms|gc-ms|heavy metal|phthalate|azo|pah|formaldehyde|en 1811|chemical|lead|cadmium)/.test(allTextLower)) {
+          return 'Chemical';
+        }
+        return 'General';
+      }
+
+      function detectCategory(explicitCategory, allTextLower) {
+        if (explicitCategory && explicitCategory.trim() !== '') {
+          return explicitCategory.trim();
+        }
+        if (/(lead|cadmium|mercury|nickel|arsenic|antimony|barium|selenium|heavy metal|icp-ms|en 1811)/.test(allTextLower)) {
+          return 'Heavy Metals';
+        }
+        if (/(phthalate|dehp|dbp|bbp|dibp|dinp|didp|dnop|plasticizer)/.test(allTextLower)) {
+          return 'Phthalates';
+        }
+        if (/(azo|dye|colorant|colourant|disperse|arylamine)/.test(allTextLower)) {
+          return 'Dyes & Colorants';
+        }
+        if (/(pah|polycyclic|rubber|elastomer|bap|benzo)/.test(allTextLower)) {
+          return 'Rubber / PAHs';
+        }
+        if (/(chromium|cr\(vi\)|cr vi|chrome|leather|tanning)/.test(allTextLower)) {
+          return 'Leather / Chromium';
+        }
+        if (/(pvc|polymer|plastic|bisphenol|bpa|styrene|monomer|sccp|mccp)/.test(allTextLower)) {
+          return 'Plastics / Polymers';
+        }
+        if (/(solvent|voc|benzene|toluene|xylene|dmf|dmfa|dma|formaldehyde|aldehyde|headspace)/.test(allTextLower)) {
+          return 'Solvents / VOCs';
+        }
+        if (/(biocide|preservative|dmfu|fungicide|mold|mould|triclosan|isothiazolinone|paraben)/.test(allTextLower)) {
+          return 'Biocides / Preservatives';
+        }
+        if (/(sofa|chair|seating|stool|bench|armchair|沙发|椅|凳)/.test(allTextLower)) {
+          return 'Sofas & Chairs';
+        }
+        if (/(table|desk|dining|coffee table|桌)/.test(allTextLower)) {
+          return 'Tables';
+        }
+        if (/(storage|cabinet|wardrobe|shelf|bookcase|drawer|柜|架)/.test(allTextLower)) {
+          return 'Storage';
+        }
+        if (/(bed|mattress|bunk|headboard|bedroom|床|卧室)/.test(allTextLower)) {
+          return 'Bedroom';
+        }
+        return 'General / Other';
+      }
+
+      // =========================================================================
+      // RECORD NORMALIZATION (Preserves EVERY original non-empty column!)
+      // =========================================================================
+      function normalizeRecords(headers, dataRows, fileName) {
+        const cleanHeaders = headers.map((h, i) => cleanHeader(h) || `Column ${i + 1}`);
+        const headersLower = cleanHeaders.map((h) => h.toLowerCase());
+
+        const colMap = {
+          refRow: findColIndex(headersLower, [['ref', 'row'], ['ref'], ['id'], ['no.'], ['序号']]),
+          type: findColIndex(headersLower, [['测试类型'], ['test type'], ['type']]),
+          category: findColIndex(headersLower, [['分组'], ['产品类别'], ['category'], ['group']]),
+          title: findColIndex(headersLower, [
+            ['substance', 'en'], ['restriction', 'en'], ['test name', 'en'],
+            ['测试项目'], ['项目名称'], ['产品名称'], ['substance'], ['test name'], ['item'], ['chemical']
+          ]),
+          subtitle: findColIndex(headersLower, [['substance', 'cn'], ['restriction', 'cn'], ['test name', 'cn'], ['中文']]),
+          method: findColIndex(headersLower, [['method'], ['instrument'], ['standard'], ['测试标准'], ['标准'], ['方法']]),
+          leadTime: findColIndex(headersLower, [['standard lead time'], ['lead time'], ['测试周期'], ['周期']]),
+          leadTimeExp: findColIndex(headersLower, [['express lead time'], ['express'], ['加急']]),
+          usdMin: findColIndex(headersLower, [['cn/hk', 'min'], ['min', 'usd'], ['cost min']]),
+          usdMax: findColIndex(headersLower, [['cn/hk', 'max'], ['max', 'usd'], ['cost max']]),
+          usdMid: findColIndex(headersLower, [['total budget'], ['usd mid'], ['budget']]),
+          rmbChem: findColIndex(headersLower, [['cn/hk', 'rmb'], ['est. rmb'], ['rmb'], ['cny']]),
+          rmbDomestic: findColIndex(headersLower, [['民用报价'], ['民用']]),
+          rmbCommercial: findColIndex(headersLower, [['商用报价'], ['商用']])
+        };
+
+        const getVal = (row, idx) => (idx >= 0 && idx < row.length ? String(row[idx] ?? '').trim() : '');
+
+        const normalized = [];
+        for (const row of dataRows) {
+          const nonEmpty = row.filter((c) => String(c || '').trim() !== '');
+          if (nonEmpty.length === 0) continue;
+
+          const rawObj = {};
+          cleanHeaders.forEach((h, i) => {
+            rawObj[h] = row[i] !== undefined ? String(row[i]).trim() : '';
+          });
+
+          const allValuesText = Object.values(rawObj).join(' ');
+          const allTextLower = allValuesText.toLowerCase();
+
+          const explicitType = getVal(row, colMap.type);
+          const explicitCategory = getVal(row, colMap.category);
+
+          const type = detectType(explicitType, fileName, allTextLower);
+          const category = detectCategory(explicitCategory, allTextLower);
+
+          const primaryTitle =
+            getVal(row, colMap.title) ||
+            getVal(row, colMap.subtitle) ||
+            nonEmpty[0] ||
+            'Unnamed Test';
+
+          const subtitle = getVal(row, colMap.subtitle);
+          const method = getVal(row, colMap.method);
+          const leadTimeStd = getVal(row, colMap.leadTime);
+          const leadTimeExp = getVal(row, colMap.leadTimeExp);
+
+          const usdMinParsed = extractNumbersFromPriceCell(getVal(row, colMap.usdMin));
+          const usdMaxParsed = extractNumbersFromPriceCell(getVal(row, colMap.usdMax));
+          const usdMidParsed = extractNumbersFromPriceCell(getVal(row, colMap.usdMid));
+          const rmbChemParsed = extractNumbersFromPriceCell(getVal(row, colMap.rmbChem));
+          const rmbDomParsed = extractNumbersFromPriceCell(getVal(row, colMap.rmbDomestic));
+          const rmbComParsed = extractNumbersFromPriceCell(getVal(row, colMap.rmbCommercial));
+
+          const isDomesticColSameAsGeneric = colMap.rmbDomestic !== -1 && colMap.rmbDomestic === colMap.rmbChem;
+          const isCommercialColSameAsGeneric = colMap.rmbCommercial !== -1 && colMap.rmbCommercial === colMap.rmbChem;
+
+          const costSummaryParts = [];
+          if (usdMinParsed.min !== null || usdMaxParsed.max !== null) {
+            const minS = usdMinParsed.min !== null ? `$${usdMinParsed.min}` : '';
+            const maxS = usdMaxParsed.max !== null ? `$${usdMaxParsed.max}` : '';
+            costSummaryParts.push(minS && maxS ? `${minS}–${maxS}` : (minS || maxS));
+          } else if (usdMidParsed.min !== null) {
+            costSummaryParts.push(`$${usdMidParsed.min} (Mid)`);
+          }
+          if (rmbDomParsed.min !== null) {
+            costSummaryParts.push(`民用: ¥${rmbDomParsed.min.toLocaleString()}${rmbDomParsed.hasMultipleTiers ? ' (min tier)' : ''}`);
+          }
+          if (rmbComParsed.min !== null) {
+            costSummaryParts.push(`商用: ¥${rmbComParsed.min.toLocaleString()}${rmbComParsed.hasMultipleTiers ? ' (min tier)' : ''}`);
+          }
+          if (!isDomesticColSameAsGeneric && !isCommercialColSameAsGeneric && rmbChemParsed.min !== null && rmbDomParsed.min === null && rmbComParsed.min === null) {
+            costSummaryParts.push(`¥${rmbChemParsed.min.toLocaleString()}${rmbChemParsed.hasMultipleTiers ? ' (min tier)' : ''}`);
+          }
+
+          normalized.push({
+            _key: `${fileName}||${primaryTitle}||${getVal(row, colMap.refRow)}||${category}`.toLowerCase(),
+            sourceFile: fileName,
+            type,
+            category,
+            title: primaryTitle,
+            subtitle: subtitle !== primaryTitle ? subtitle : '',
+            method,
+            leadTimeStd,
+            leadTimeExp,
+            costSummary: costSummaryParts.join(' | ') || 'TBD / N/A',
+            costs: {
+              usdMin: usdMinParsed.min,
+              usdMax: usdMaxParsed.max,
+              usdMid: usdMidParsed.min !== null
+                ? usdMidParsed.min
+                : (usdMinParsed.min !== null && usdMaxParsed.max !== null
+                  ? (usdMinParsed.min + usdMaxParsed.max) / 2
+                  : (usdMinParsed.min ?? usdMaxParsed.max)),
+              rmbGeneral: (!isDomesticColSameAsGeneric && !isCommercialColSameAsGeneric && rmbDomParsed.min === null && rmbComParsed.min === null)
+                ? rmbChemParsed.min
+                : null,
+              rmbGeneralMax: (!isDomesticColSameAsGeneric && !isCommercialColSameAsGeneric && rmbDomParsed.min === null && rmbComParsed.min === null)
+                ? rmbChemParsed.max
+                : null,
+              rmbDomestic: rmbDomParsed.min,
+              rmbDomesticMax: rmbDomParsed.max,
+              rmbDomesticMulti: rmbDomParsed.hasMultipleTiers,
+              rmbCommercial: rmbComParsed.min,
+              rmbCommercialMax: rmbComParsed.max,
+              rmbCommercialMulti: rmbComParsed.hasMultipleTiers
+            },
+            rawObj,
+            _searchText: `${type} ${category} ${fileName} ${allTextLower}`.toLowerCase(),
+            _categorySearchText: `${category} ${type}`.toLowerCase()
+          });
+        }
+
+        return { cleanHeaders, normalized };
+      }
+
+      // =========================================================================
+      // FILE LOADING
+      // =========================================================================
+      function handleFileSelected(file) {
+        if (!file) return;
+        const reader = new FileReader();
+
+        reader.onload = async function (event) {
+          try {
+            const rawText = String(event.target.result || '');
+            const ext = file.name.split('.').pop().toLowerCase();
+            let headers = [];
+            let dataRows = [];
+
+            if (ext === 'json') {
+              const parsed = JSON.parse(rawText);
+              const arr = Array.isArray(parsed)
+                ? parsed
+                : (parsed && Array.isArray(parsed.data) ? parsed.data : [parsed]);
+
+              if (!arr.length || typeof arr[0] !== 'object' || arr[0] === null) {
+                throw new Error('JSON must be an array of objects.');
+              }
+
+              const keySet = new Set();
+              arr.forEach((obj) => {
+                if (obj && typeof obj === 'object') {
+                  Object.keys(obj).forEach((k) => keySet.add(k));
+                }
+              });
+              headers = Array.from(keySet);
+              dataRows = arr.map((obj) => headers.map((k) => (obj && obj[k] !== undefined && obj[k] !== null ? String(obj[k]) : '')));
+            } else {
+              const allRows = parseCSV(rawText);
+              if (allRows.length < 2) {
+                throw new Error('CSV file appears to be empty or has no data rows.');
+              }
+              const headerIdx = detectHeaderRowIndex(allRows);
+              headers = allRows[headerIdx];
+              dataRows = allRows.slice(headerIdx + 1);
+            }
+
+            const { cleanHeaders, normalized } = normalizeRecords(headers, dataRows, file.name);
+            if (normalized.length === 0) {
+              throw new Error('No valid test records could be parsed from the file.');
+            }
+
+            const mode = els.importModeSelect.value; // 'merge' or 'replace'
+            let added = 0;
+            let updated = 0;
+
+            if (mode === 'replace') {
+              state.records = normalized;
+              state.loadedFiles = [file.name];
+              state.selectedTypes.clear();
+              state.selectedCats.clear();
+              added = normalized.length;
+            } else {
+              const map = new Map();
+              state.records.forEach((r) => map.set(r._key, r));
+              normalized.forEach((r) => {
+                if (map.has(r._key)) updated++;
+                else added++;
+                map.set(r._key, r);
+              });
+              state.records = Array.from(map.values());
+              if (!state.loadedFiles.includes(file.name)) {
+                state.loadedFiles.push(file.name);
+              }
+            }
+
+            state.rawHeaders = cleanHeaders;
+            state.rawRows = dataRows;
+            state.rawFileText = rawText;
+            state.lastFileName = file.name;
+            state.lastImportMode = mode.toUpperCase();
+            state.lastLoadedAt = formatTimestamp(new Date());
+
+            els.viewRawBtn.disabled = false;
+            els.showAllBtn.disabled = false;
+
+            await persistCurrentState();
+
+            updateShowAllButton();
+            renderFilterPills();
+            updateStatusBanner();
+            renderResults();
+
+            if (mode === 'replace') {
+              showToast(`Loaded & saved "${file.name}" (${normalized.length} tests).`, 'success');
+            } else {
+              showToast(`Merged & saved "${file.name}" (+${added} new, ${updated} updated).`, 'success');
+            }
+          } catch (err) {
+            console.error('File parse error:', err);
+            showToast(`Failed to load file: ${err.message}`, 'error');
+          } finally {
+            els.fileInput.value = '';
+          }
+        };
+
+        reader.onerror = function () {
+          showToast('Could not read the selected file.', 'error');
+          els.fileInput.value = '';
+        };
+
+        reader.readAsText(file, 'UTF-8');
+      }
+
+      // =========================================================================
+      // TOTAL COST CALCULATION
+      // =========================================================================
+      function calculateTotalCost(records) {
+        const totals = {
+          usdMin: 0,
+          usdMax: 0,
+          usdMid: 0,
+          hasUsd: false,
+          usdCount: 0,
+          rmbGeneral: 0,
+          rmbGeneralMax: 0,
+          rmbGeneralCount: 0,
+          rmbDomestic: 0,
+          rmbDomesticMax: 0,
+          rmbDomesticCount: 0,
+          rmbDomesticMulti: false,
+          rmbCommercial: 0,
+          rmbCommercialMax: 0,
+          rmbCommercialCount: 0,
+          rmbCommercialMulti: false,
+          quotedCount: 0,
+          tbdCount: 0
+        };
+
+        for (const r of records) {
+          const c = r.costs;
+          let hasAnyQuote = false;
+
+          if (c.usdMid !== null && Number.isFinite(c.usdMid)) {
+            totals.hasUsd = true;
+            totals.usdCount++;
+            totals.usdMid += c.usdMid;
+            totals.usdMin += c.usdMin !== null ? c.usdMin : c.usdMid;
+            totals.usdMax += c.usdMax !== null ? c.usdMax : c.usdMid;
+            hasAnyQuote = true;
+          }
+
+          if (c.rmbGeneral !== null && Number.isFinite(c.rmbGeneral)) {
+            totals.rmbGeneralCount++;
+            totals.rmbGeneral += c.rmbGeneral;
+            totals.rmbGeneralMax += c.rmbGeneralMax !== null ? c.rmbGeneralMax : c.rmbGeneral;
+            hasAnyQuote = true;
+          }
+
+          if (c.rmbDomestic !== null && Number.isFinite(c.rmbDomestic)) {
+            totals.rmbDomesticCount++;
+            totals.rmbDomestic += c.rmbDomestic;
+            totals.rmbDomesticMax += c.rmbDomesticMax !== null ? c.rmbDomesticMax : c.rmbDomestic;
+            if (c.rmbDomesticMulti) totals.rmbDomesticMulti = true;
+            hasAnyQuote = true;
+          }
+
+          if (c.rmbCommercial !== null && Number.isFinite(c.rmbCommercial)) {
+            totals.rmbCommercialCount++;
+            totals.rmbCommercial += c.rmbCommercial;
+            totals.rmbCommercialMax += c.rmbCommercialMax !== null ? c.rmbCommercialMax : c.rmbCommercial;
+            if (c.rmbCommercialMulti) totals.rmbCommercialMulti = true;
+            hasAnyQuote = true;
+          }
+
+          if (hasAnyQuote) totals.quotedCount++;
+          else totals.tbdCount++;
+        }
+
+        return totals;
+      }
+
+      function renderTotalCostStrip(records, isVisible) {
+        if (!isVisible || records.length === 0) {
+          els.totalCostMetrics.innerHTML = `
+            <span class="px-3 py-1.5 rounded-lg bg-[#0b1426] border border-[#1e2d46] text-[#94a3b8]">
+              ${state.records.length === 0 ? 'No data loaded' : 'Search or click "Show All Tests (Cards)" to calculate total cost'}
+            </span>
+          `;
+          return '';
+        }
+
+        const t = calculateTotalCost(records);
+        const pills = [];
+        const plainSummary = [];
+
+        if (t.hasUsd) {
+          const rangeText = Math.abs(t.usdMax - t.usdMin) > 0.01
+            ? `${formatMoney(t.usdMin, '$')} – ${formatMoney(t.usdMax, '$')}`
+            : formatMoney(t.usdMid, '$');
+          pills.push(`
+            <div class="px-3 py-1.5 rounded-lg bg-teal-500/10 border border-teal-500/35 text-teal-200 flex items-center gap-2">
+              <span class="text-[11px] uppercase tracking-wider text-teal-400 font-semibold">Total USD:</span>
+              <span class="font-bold text-white">${rangeText}</span>
+              <span class="text-[10px] text-teal-300/80">(Mid: ${formatMoney(t.usdMid, '$')})</span>
+            </div>
+          `);
+          plainSummary.push(`Total USD: ${rangeText} (Mid: ${formatMoney(t.usdMid, '$')})`);
+        }
+
+        if (t.rmbGeneralCount > 0) {
+          const gText = Math.abs(t.rmbGeneralMax - t.rmbGeneral) > 0.01
+            ? `${formatMoney(t.rmbGeneral, '¥')} – ${formatMoney(t.rmbGeneralMax, '¥')}`
+            : formatMoney(t.rmbGeneral, '¥');
+          pills.push(`
+            <div class="px-3 py-1.5 rounded-lg bg-sky-500/10 border border-sky-500/35 text-sky-200 flex items-center gap-2">
+              <span class="text-[11px] uppercase tracking-wider text-sky-400 font-semibold">Total RMB:</span>
+              <span class="font-bold text-white">${gText}</span>
+            </div>
+          `);
+          plainSummary.push(`Total RMB: ${gText}`);
+        }
+
+        if (t.rmbDomesticCount > 0) {
+          const domText = Math.abs(t.rmbDomesticMax - t.rmbDomestic) > 0.01
+            ? `${formatMoney(t.rmbDomestic, '¥')} – ${formatMoney(t.rmbDomesticMax, '¥')}`
+            : formatMoney(t.rmbDomestic, '¥');
+          pills.push(`
+            <div class="px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/35 text-amber-200 flex items-center gap-2">
+              <span class="text-[11px] uppercase tracking-wider text-amber-400 font-semibold">民用 Domestic RMB:</span>
+              <span class="font-bold text-white">${domText}</span>
+              ${t.rmbDomesticMulti ? `<span class="text-[10px] text-amber-300/80">(min tier)</span>` : ''}
+            </div>
+          `);
+          plainSummary.push(`Domestic RMB: ${domText}${t.rmbDomesticMulti ? ' (min tier)' : ''}`);
+        }
+
+        if (t.rmbCommercialCount > 0) {
+          const comText = Math.abs(t.rmbCommercialMax - t.rmbCommercial) > 0.01
+            ? `${formatMoney(t.rmbCommercial, '¥')} – ${formatMoney(t.rmbCommercialMax, '¥')}`
+            : formatMoney(t.rmbCommercial, '¥');
+          pills.push(`
+            <div class="px-3 py-1.5 rounded-lg bg-indigo-500/10 border border-indigo-500/35 text-indigo-200 flex items-center gap-2">
+              <span class="text-[11px] uppercase tracking-wider text-indigo-400 font-semibold">商用 Commercial RMB:</span>
+              <span class="font-bold text-white">${comText}</span>
+              ${t.rmbCommercialMulti ? `<span class="text-[10px] text-indigo-300/80">(min tier)</span>` : ''}
+            </div>
+          `);
+          plainSummary.push(`Commercial RMB: ${comText}${t.rmbCommercialMulti ? ' (min tier)' : ''}`);
+        }
+
+        pills.push(`
+          <div class="px-3 py-1.5 rounded-lg bg-[#0b1426] border border-[#1e2d46] text-[#94a3b8]">
+            <span class="text-slate-200 font-semibold">${t.quotedCount}</span> quoted &bull;
+            <span class="text-slate-200 font-semibold">${t.tbdCount}</span> TBD/N/A
+          </div>
+        `);
+        plainSummary.push(`${t.quotedCount} quoted, ${t.tbdCount} TBD/N/A`);
+
+        els.totalCostMetrics.innerHTML = pills.join('');
+        return plainSummary.join(' | ');
+      }
+
+      // =========================================================================
+      // MULTI-SELECT FILTER PILL BUTTONS
+      // =========================================================================
+      function renderFilterPills() {
+        const typeCounts = new Map();
+        const catCounts = new Map();
+
+        state.records.forEach((r) => {
+          typeCounts.set(r.type, (typeCounts.get(r.type) || 0) + 1);
+          catCounts.set(r.category, (catCounts.get(r.category) || 0) + 1);
+        });
+
+        // Clean up any stale selections that no longer exist
+        for (const t of Array.from(state.selectedTypes)) {
+          if (!typeCounts.has(t)) state.selectedTypes.delete(t);
+        }
+        for (const c of Array.from(state.selectedCats)) {
+          if (!catCounts.has(c)) state.selectedCats.delete(c);
+        }
+
+        const sortedTypes = Array.from(typeCounts.keys()).sort((a, b) => a.localeCompare(b));
+        if (sortedTypes.length === 0) {
+          els.typeFilterPills.innerHTML = `<span class="text-xs text-slate-500">No types loaded</span>`;
+          els.typeSelectedCount.classList.add('hidden');
+        } else {
+          const allActive = state.selectedTypes.size === 0;
+          const allBtn = `
+            <button
+              type="button"
+              data-filter-type="__ALL__"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                allActive
+                  ? 'bg-teal-500/20 border-teal-400 text-teal-200'
+                  : 'bg-[#0b1426] border-[#1e2d46] text-[#94a3b8] hover:text-slate-200 hover:border-[#33476b]'
+              }"
+            >
+              All (${state.records.length})
+            </button>
+          `;
+          const pills = sortedTypes.map((t) => {
+            const active = state.selectedTypes.has(t);
+            return `
+              <button
+                type="button"
+                data-filter-type="${escapeHtml(t)}"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-teal-500/25 border-teal-400 text-white shadow-sm shadow-teal-500/20'
+                    : 'bg-[#0b1426] border-[#1e2d46] text-slate-300 hover:text-white hover:border-[#33476b]'
+                }"
+              >
+                ${escapeHtml(t)} <span class="${active ? 'text-teal-200' : 'text-slate-400'}">(${typeCounts.get(t)})</span>
+              </button>
+            `;
+          });
+          els.typeFilterPills.innerHTML = allBtn + pills.join('');
+
+          if (state.selectedTypes.size > 0) {
+            els.typeSelectedCount.textContent = `${state.selectedTypes.size} selected`;
+            els.typeSelectedCount.classList.remove('hidden');
+          } else {
+            els.typeSelectedCount.classList.add('hidden');
+          }
+        }
+
+        const sortedCats = Array.from(catCounts.keys()).sort((a, b) => a.localeCompare(b));
+        if (sortedCats.length === 0) {
+          els.categoryFilterPills.innerHTML = `<span class="text-xs text-slate-500">No categories loaded</span>`;
+          els.categorySelectedCount.classList.add('hidden');
+        } else {
+          const allActive = state.selectedCats.size === 0;
+          const allBtn = `
+            <button
+              type="button"
+              data-filter-cat="__ALL__"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                allActive
+                  ? 'bg-indigo-500/20 border-indigo-400 text-indigo-200'
+                  : 'bg-[#0b1426] border-[#1e2d46] text-[#94a3b8] hover:text-slate-200 hover:border-[#33476b]'
+              }"
+            >
+              All (${state.records.length})
+            </button>
+          `;
+          const pills = sortedCats.map((c) => {
+            const active = state.selectedCats.has(c);
+            return `
+              <button
+                type="button"
+                data-filter-cat="${escapeHtml(c)}"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-indigo-500/25 border-indigo-400 text-white shadow-sm shadow-indigo-500/20'
+                    : 'bg-[#0b1426] border-[#1e2d46] text-slate-300 hover:text-white hover:border-[#33476b]'
+                }"
+              >
+                ${escapeHtml(c)} <span class="${active ? 'text-indigo-200' : 'text-slate-400'}">(${catCounts.get(c)})</span>
+              </button>
+            `;
+          });
+          els.categoryFilterPills.innerHTML = allBtn + pills.join('');
+
+          if (state.selectedCats.size > 0) {
+            els.categorySelectedCount.textContent = `${state.selectedCats.size} selected`;
+            els.categorySelectedCount.classList.remove('hidden');
+          } else {
+            els.categorySelectedCount.classList.add('hidden');
+          }
+        }
+      }
+
+      function updateShowAllButton() {
+        const count = state.records.length;
+        if (count === 0) {
+          els.showAllBtn.disabled = true;
+          els.showAllBtnLabel.textContent = 'Show All Tests (Cards)';
+          return;
+        }
+        els.showAllBtn.disabled = false;
+        if (state.showAll) {
+          els.showAllBtnLabel.textContent = `Showing All (${count}) • Hide`;
+          els.showAllBtn.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-sky-400 bg-sky-500/30 hover:bg-sky-500/40 text-white transition-colors cursor-pointer';
+        } else {
+          els.showAllBtnLabel.textContent = `Show All Tests (${count} Cards)`;
+          els.showAllBtn.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-sky-500/50 bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 transition-colors cursor-pointer';
+        }
+      }
+
+      function updateStatusBanner() {
+        if (state.records.length === 0) {
+          els.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500 glow-dot-idle shrink-0';
+          els.statusText.textContent = 'No file loaded • Load a CSV or JSON file to begin';
+          els.statusText.className = 'text-xs sm:text-sm font-medium text-slate-300 truncate';
+        } else {
+          const fileLabel = state.loadedFiles.length > 1
+            ? `${state.loadedFiles.length} files (${state.loadedFiles.join(', ')})`
+            : `"${state.lastFileName}"`;
+          els.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-[#2dd4bf] glow-dot shrink-0';
+          els.statusText.textContent = `Stored ${fileLabel} • ${state.records.length} records (${state.lastImportMode}) • ${state.lastLoadedAt}`;
+          els.statusText.className = 'text-xs sm:text-sm font-semibold text-[#5eead4] truncate';
+        }
+      }
+
+      function updateExportButtons(hasDisplayed) {
+        els.exportExcelBtn.disabled = !hasDisplayed;
+        els.exportPdfBtn.disabled = !hasDisplayed;
+      }
+
+      // =========================================================================
+      // RESULTS RENDERING (All-fields Card View & Compact Table View)
+      // =========================================================================
+      function renderResults() {
+        const searchTerm = els.searchInput.value.trim().toLowerCase();
+        const catKeyword = els.categoryKeywordInput.value.trim().toLowerCase();
+        const hasTypeFilter = state.selectedTypes.size > 0;
+        const hasCatFilter = state.selectedCats.size > 0;
+        const total = state.records.length;
+
+        const isFilterActive = Boolean(searchTerm || hasTypeFilter || hasCatFilter || catKeyword);
+
+        if (total === 0) {
+          state.lastFiltered = [];
+          els.noDataLoadedState.classList.remove('hidden');
+          els.emptyHiddenState.classList.add('hidden');
+          els.noMatchesState.classList.add('hidden');
+          els.cardsContainer.classList.add('hidden');
+          els.tableContainer.classList.add('hidden');
+          els.displayCountText.textContent = '0 of 0 tests displayed (hidden until search)';
+          renderTotalCostStrip([], false);
+          updateExportButtons(false);
+          return;
+        }
+
+        els.noDataLoadedState.classList.add('hidden');
+
+        if (!isFilterActive && !state.showAll) {
+          state.lastFiltered = [];
+          els.emptyHiddenState.classList.remove('hidden');
+          els.noMatchesState.classList.add('hidden');
+          els.cardsContainer.classList.add('hidden');
+          els.tableContainer.classList.add('hidden');
+          els.displayCountText.textContent = `0 of ${total} tests displayed (hidden until search)`;
+          renderTotalCostStrip([], false);
+          updateExportButtons(false);
+          return;
+        }
+
+        // OR logic within Types, OR logic within Categories, AND across groups
+        const filtered = state.records.filter((r) => {
+          if (hasTypeFilter && !state.selectedTypes.has(r.type)) return false;
+          if (hasCatFilter && !state.selectedCats.has(r.category)) return false;
+          if (catKeyword && !r._categorySearchText.includes(catKeyword)) return false;
+          if (searchTerm && !r._searchText.includes(searchTerm)) return false;
+          return true;
+        });
+
+        state.lastFiltered = filtered;
+        els.emptyHiddenState.classList.add('hidden');
+        els.displayCountText.textContent = `${filtered.length} of ${total} tests displayed${state.showAll && !isFilterActive ? ' (showing all)' : ''}`;
+
+        const plainCostSummary = renderTotalCostStrip(filtered, true);
+        updateExportButtons(filtered.length > 0);
+
+        // Keep print header updated with all selected Types & Categories
+        els.printMetaLine.textContent = `Files: ${state.loadedFiles.join(', ')} • ${filtered.length} of ${total} records displayed`;
+        els.printDateLine.textContent = `Generated: ${formatTimestamp(new Date())}`;
+        const activeFilters = [];
+        if (searchTerm) activeFilters.push(`Keyword: "${els.searchInput.value.trim()}"`);
+        if (hasTypeFilter) activeFilters.push(`Types: ${Array.from(state.selectedTypes).join(', ')}`);
+        if (hasCatFilter) activeFilters.push(`Categories: ${Array.from(state.selectedCats).join(', ')}`);
+        if (catKeyword) activeFilters.push(`Cat. Keyword: "${els.categoryKeywordInput.value.trim()}"`);
+        els.printFilterLine.textContent = activeFilters.length ? `Filters: ${activeFilters.join(' | ')}` : 'Filters: None (All Tests)';
+        els.printCostSummary.textContent = plainCostSummary ? `Total Cost Summary — ${plainCostSummary}` : '';
+
+        if (filtered.length === 0) {
+          els.noMatchesState.classList.remove('hidden');
+          els.cardsContainer.classList.add('hidden');
+          els.tableContainer.classList.add('hidden');
+          return;
+        }
+
+        els.noMatchesState.classList.add('hidden');
+
+        if (state.viewMode === 'cards') {
+          els.tableContainer.classList.add('hidden');
+          els.cardsContainer.classList.remove('hidden');
+          els.cardsContainer.innerHTML = filtered.map(renderFullCard).join('');
+        } else {
+          els.cardsContainer.classList.add('hidden');
+          els.tableContainer.classList.remove('hidden');
+          els.tableBody.innerHTML = filtered.map(renderTableRow).join('');
+        }
+      }
+
+      function getTypeBadgeClass(type) {
+        const t = String(type || '').toLowerCase();
+        if (t.includes('mech')) return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+        if (t.includes('chem')) return 'bg-teal-500/15 text-teal-300 border-teal-500/30';
+        return 'bg-slate-600/30 text-slate-300 border-slate-500/40';
+      }
+
+      // Full-Information Card View: displays EVERY non-empty column (excluding supplier columns unless toggled on)
+      function renderFullCard(r) {
+        const typeCls = getTypeBadgeClass(r.type);
+        const nonEmptyEntries = Object.entries(r.rawObj).filter(([k, v]) => {
+          if (String(v || '').trim() === '') return false;
+          if (!state.showSuppliers && isSupplierColumn(k)) return false;
+          return true;
+        });
+
+        const kvGridHtml = nonEmptyEntries.map(([key, val]) => `
+          <div class="print-kv-box bg-[#0b1426] border border-[#1d2b45] rounded-lg p-2.5">
+            <div class="print-muted text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1 break-words">
+              ${escapeHtml(key)}
+            </div>
+            <div class="print-strong text-xs text-slate-100 whitespace-pre-line break-words leading-relaxed">
+              ${escapeHtml(val)}
+            </div>
+          </div>
+        `).join('');
+
+        return `
+          <article class="card-surface rounded-xl p-4 sm:p-5 flex flex-col gap-3.5 hover:border-[#33476b] transition-colors animate-fade-in">
+            <div class="border-b border-[#1e2d46] pb-3 space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded border ${typeCls}">${escapeHtml(r.type)}</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">${escapeHtml(r.category)}</span>
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-[#0b1426] border border-[#1e2d46] text-slate-400">${escapeHtml(r.sourceFile)}</span>
+              </div>
+
+              <h3 class="print-strong text-sm sm:text-base font-bold text-white leading-snug">
+                ${escapeHtml(r.title)}
+              </h3>
+              ${r.subtitle ? `<p class="print-muted text-xs text-[#94a3b8]">${escapeHtml(r.subtitle)}</p>` : ''}
+
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md bg-teal-500/10 border border-teal-500/30 text-teal-200">
+                  <span class="text-teal-400 uppercase text-[10px]">Cost:</span>
+                  <span>${escapeHtml(r.costSummary)}</span>
+                </span>
+                ${r.leadTimeStd ? `
+                  <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md bg-sky-500/10 border border-sky-500/30 text-sky-200">
+                    <span class="text-sky-400 uppercase text-[10px]">Lead Time:</span>
+                    <span>${escapeHtml(r.leadTimeStd)}</span>
+                  </span>
+                ` : ''}
+                ${r.leadTimeExp ? `
+                  <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-200">
+                    <span class="text-amber-400 uppercase text-[10px]">Express:</span>
+                    <span>${escapeHtml(r.leadTimeExp)}</span>
+                  </span>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${kvGridHtml}
+            </div>
+          </article>
+        `;
+      }
+
+      function renderTableRow(r) {
+        const typeCls = getTypeBadgeClass(r.type);
+        return `
+          <tr class="hover:bg-[#172440] transition-colors">
+            <td class="px-4 py-3 whitespace-nowrap">
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded border ${typeCls}">${escapeHtml(r.type)}</span>
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">${escapeHtml(r.category)}</span>
+            </td>
+            <td class="px-4 py-3">
+              <div class="font-semibold text-white">${escapeHtml(r.title)}</div>
+              ${r.subtitle ? `<div class="text-[11px] text-[#94a3b8] mt-0.5">${escapeHtml(r.subtitle)}</div>` : ''}
+            </td>
+            <td class="px-4 py-3 text-sky-200">${r.method ? escapeHtml(r.method) : '—'}</td>
+            <td class="px-4 py-3 text-teal-300 font-medium whitespace-nowrap">${escapeHtml(r.costSummary)}</td>
+            <td class="px-4 py-3 text-slate-200 whitespace-nowrap">${r.leadTimeStd ? escapeHtml(r.leadTimeStd) : '—'}</td>
+            <td class="px-4 py-3 text-slate-400 text-xs whitespace-nowrap">${escapeHtml(r.sourceFile)}</td>
+          </tr>
+        `;
+      }
+
+      // =========================================================================
+      // EXPORT EXCEL (.xlsx via SheetJS with CSV fallback)
+      // =========================================================================
+      function exportToExcel() {
+        const rows = state.lastFiltered;
+        if (!rows || rows.length === 0) {
+          showToast('No displayed results to export.', 'info');
+          return;
+        }
+
+        const headerSet = new Set(['Type', 'Category', 'Source File']);
+        rows.forEach((r) => {
+          Object.keys(r.rawObj).forEach((k) => {
+            if (!state.showSuppliers && isSupplierColumn(k)) return;
+            headerSet.add(k);
+          });
+        });
+        const headers = Array.from(headerSet);
+
+        const exportRows = rows.map((r) => {
+          const obj = {};
+          headers.forEach((h) => {
+            if (h === 'Type') obj[h] = r.type;
+            else if (h === 'Category') obj[h] = r.category;
+            else if (h === 'Source File') obj[h] = r.sourceFile;
+            else obj[h] = r.rawObj[h] || '';
+          });
+          return obj;
+        });
+
+        const t = calculateTotalCost(rows);
+        const summaryParts = [];
+        if (t.hasUsd) summaryParts.push(`Total USD Mid: $${t.usdMid.toFixed(2)} (Min: $${t.usdMin.toFixed(2)} / Max: $${t.usdMax.toFixed(2)})`);
+        if (t.rmbGeneralCount > 0) summaryParts.push(`Total RMB: ¥${t.rmbGeneral.toFixed(2)}`);
+        if (t.rmbDomesticCount > 0) summaryParts.push(`Domestic RMB: ¥${t.rmbDomestic.toFixed(2)}`);
+        if (t.rmbCommercialCount > 0) summaryParts.push(`Commercial RMB: ¥${t.rmbCommercial.toFixed(2)}`);
+
+        const summaryRow = {};
+        headers.forEach((h, idx) => {
+          if (idx === 0) summaryRow[h] = 'TOTAL COST SUMMARY';
+          else if (idx === 1) summaryRow[h] = `${rows.length} tests (${t.quotedCount} quoted, ${t.tbdCount} TBD)`;
+          else if (idx === 2) summaryRow[h] = summaryParts.join(' | ');
+          else summaryRow[h] = '';
+        });
+        exportRows.push(summaryRow);
+
+        const dateSlug = new Date().toISOString().slice(0, 10);
+
+        if (typeof XLSX !== 'undefined' && XLSX.utils) {
+          try {
+            const ws = XLSX.utils.json_to_sheet(exportRows, { header: headers });
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Test Results');
+            XLSX.writeFile(wb, `Test_Database_V4_${dateSlug}.xlsx`);
+            showToast(`Exported ${rows.length} records to Excel (.xlsx).`, 'success');
+            return;
+          } catch (err) {
+            console.warn('SheetJS export failed, falling back to CSV:', err);
+          }
+        }
+
+        const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const csvLines = [
+          headers.map(csvEscape).join(','),
+          ...exportRows.map((row) => headers.map((h) => csvEscape(row[h])).join(','))
+        ];
+        const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `Test_Database_V4_${dateSlug}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast(`Exported ${rows.length} records to CSV (Excel fallback).`, 'info');
+      }
+
+      // =========================================================================
+      // EXPORT PDF
+      // =========================================================================
+      function exportToPdf() {
+        if (!state.lastFiltered || state.lastFiltered.length === 0) {
+          showToast('No displayed results to export.', 'info');
+          return;
+        }
+        window.print();
+      }
+
+      // =========================================================================
+      // RAW DATA MODAL
+      // =========================================================================
+      function openRawDataModal() {
+        if (!state.rawFileText && state.rawRows.length === 0) return;
+        els.rawFileMetaBadge.textContent = `${state.lastFileName} • ${state.rawRows.length} rows`;
+
+        els.rawTableHead.innerHTML = `
+          <tr>
+            <th class="px-3 py-2.5 font-semibold text-slate-400 whitespace-nowrap border-r border-[#1e2d46]">#</th>
+            ${state.rawHeaders.map((h) => `<th class="px-3 py-2.5 font-semibold whitespace-nowrap border-r border-[#1e2d46] last:border-r-0">${escapeHtml(h)}</th>`).join('')}
+          </tr>
+        `;
+
+        els.rawTableBody.innerHTML = state.rawRows.map((row, idx) => `
+          <tr class="hover:bg-[#111c2f]">
+            <td class="px-3 py-2 text-slate-500 border-r border-[#1d2b45] whitespace-nowrap">${idx + 1}</td>
+            ${state.rawHeaders.map((_, cIdx) => `<td class="px-3 py-2 border-r border-[#1d2b45] last:border-r-0 whitespace-pre-wrap max-w-[320px]">${escapeHtml(row[cIdx] !== undefined ? row[cIdx] : '')}</td>`).join('')}
+          </tr>
+        `).join('');
+
+        els.rawTextPre.textContent = state.rawFileText;
+        els.rawTextStats.textContent = `${state.rawFileText.length.toLocaleString()} characters • ${state.rawFileText.split(/\r?\n/).length.toLocaleString()} lines`;
+        els.rawDataModal.classList.remove('hidden');
+      }
+
+      function closeRawDataModal() {
+        els.rawDataModal.classList.add('hidden');
+      }
+
+      function switchRawTab(tab) {
+        state.rawTab = tab;
+        if (tab === 'table') {
+          els.rawTableTab.classList.remove('hidden');
+          els.rawTextTab.classList.add('hidden');
+          els.rawTabTableBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold bg-[#1e2d4a] text-[#2dd4bf] cursor-pointer';
+          els.rawTabTextBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold text-[#94a3b8] hover:text-slate-200 cursor-pointer';
+        } else {
+          els.rawTableTab.classList.add('hidden');
+          els.rawTextTab.classList.remove('hidden');
+          els.rawTabTextBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold bg-[#1e2d4a] text-[#2dd4bf] cursor-pointer';
+          els.rawTabTableBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold text-[#94a3b8] hover:text-slate-200 cursor-pointer';
+        }
+      }
+
+      function switchViewMode(mode) {
+        state.viewMode = mode;
+        if (mode === 'cards') {
+          els.cardViewBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold bg-[#1e2d4a] text-[#2dd4bf] transition-colors cursor-pointer';
+          els.tableViewBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold text-[#94a3b8] hover:text-slate-200 transition-colors cursor-pointer';
+        } else {
+          els.tableViewBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold bg-[#1e2d4a] text-[#2dd4bf] transition-colors cursor-pointer';
+          els.cardViewBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold text-[#94a3b8] hover:text-slate-200 transition-colors cursor-pointer';
+        }
+        renderResults();
+      }
+
+      // =========================================================================
+      // ACTIONS
+      // =========================================================================
+      function clearFilters() {
+        els.searchInput.value = '';
+        els.categoryKeywordInput.value = '';
+        state.selectedTypes.clear();
+        state.selectedCats.clear();
+        renderFilterPills();
+        renderResults();
+      }
+
+      function toggleShowAll() {
+        if (state.records.length === 0) return;
+        state.showAll = !state.showAll;
+        if (state.showAll) switchViewMode('cards');
+        updateShowAllButton();
+        renderResults();
+      }
+
+      async function resetAllData() {
+        state.records = [];
+        state.loadedFiles = [];
+        state.rawHeaders = [];
+        state.rawRows = [];
+        state.rawFileText = '';
+        state.lastFileName = '';
+        state.lastImportMode = '';
+        state.lastLoadedAt = '';
+        state.showAll = false;
+        state.lastFiltered = [];
+        state.selectedTypes.clear();
+        state.selectedCats.clear();
+
+        await clearPersistedState();
+
+        els.viewRawBtn.disabled = true;
+        els.rawTableHead.innerHTML = '';
+        els.rawTableBody.innerHTML = '';
+        els.rawTextPre.textContent = '';
+        els.storagePillText.textContent = 'Local Independent Storage';
+
+        updateShowAllButton();
+        renderFilterPills();
+        clearFilters();
+        updateStatusBanner();
+        showToast('All stored and raw data cleared.', 'info');
+      }
+
+      // =========================================================================
+      // EVENT LISTENERS
+      // =========================================================================
+      els.loadFileBtn.addEventListener('click', () => els.fileInput.click());
+      els.fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handleFileSelected(file);
+      });
+
+      els.showAllBtn.addEventListener('click', toggleShowAll);
+      els.viewRawBtn.addEventListener('click', openRawDataModal);
+      els.exportExcelBtn.addEventListener('click', exportToExcel);
+      els.exportPdfBtn.addEventListener('click', exportToPdf);
+      els.closeRawModalBtn.addEventListener('click', closeRawDataModal);
+      els.rawDataModal.addEventListener('click', (e) => {
+        if (e.target === els.rawDataModal) closeRawDataModal();
+      });
+
+      els.rawTabTableBtn.addEventListener('click', () => switchRawTab('table'));
+      els.rawTabTextBtn.addEventListener('click', () => switchRawTab('text'));
+
+      els.copyRawTextBtn.addEventListener('click', () => {
+        try {
+          const temp = document.createElement('textarea');
+          temp.value = state.rawFileText;
+          temp.style.position = 'fixed';
+          temp.style.opacity = '0';
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          document.body.removeChild(temp);
+          showToast('Raw text copied to clipboard.', 'success');
+        } catch (err) {
+          showToast('Could not copy raw text.', 'error');
+        }
+      });
+
+      els.resetAllBtn.addEventListener('click', resetAllData);
+      els.clearFiltersBtn.addEventListener('click', clearFilters);
+
+      els.searchInput.addEventListener('input', renderResults);
+      els.categoryKeywordInput.addEventListener('input', renderResults);
+
+      // Multi-select Type pill click delegation
+      els.typeFilterPills.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-filter-type]');
+        if (!btn) return;
+        const val = btn.getAttribute('data-filter-type');
+        if (val === '__ALL__') {
+          state.selectedTypes.clear();
+        } else if (state.selectedTypes.has(val)) {
+          state.selectedTypes.delete(val);
+        } else {
+          state.selectedTypes.add(val);
+        }
+        renderFilterPills();
+        renderResults();
+      });
+
+      // Multi-select Category pill click delegation
+      els.categoryFilterPills.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-filter-cat]');
+        if (!btn) return;
+        const val = btn.getAttribute('data-filter-cat');
+        if (val === '__ALL__') {
+          state.selectedCats.clear();
+        } else if (state.selectedCats.has(val)) {
+          state.selectedCats.delete(val);
+        } else {
+          state.selectedCats.add(val);
+        }
+        renderFilterPills();
+        renderResults();
+      });
+
+      // Supplier info visibility toggle (unchecked by default)
+      els.showSuppliersToggle.addEventListener('change', (e) => {
+        state.showSuppliers = Boolean(e.target.checked);
+        renderResults();
+      });
+
+      els.cardViewBtn.addEventListener('click', () => switchViewMode('cards'));
+      els.tableViewBtn.addEventListener('click', () => switchViewMode('table'));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !els.rawDataModal.classList.contains('hidden')) {
+          closeRawDataModal();
+        }
+      });
+
+      // =========================================================================
+      // INITIALIZE & HYDRATE FROM INDEPENDENT STORAGE
+      // =========================================================================
+      async function initApp() {
+        const { data, source } = await loadPersistedState();
+        if (data && Array.isArray(data.records) && data.records.length > 0) {
+          state.records = data.records;
+          state.loadedFiles = Array.isArray(data.loadedFiles) ? data.loadedFiles : [];
+          state.rawHeaders = Array.isArray(data.rawHeaders) ? data.rawHeaders : [];
+          state.rawRows = Array.isArray(data.rawRows) ? data.rawRows : [];
+          state.rawFileText = data.rawFileText || '';
+          state.lastFileName = data.lastFileName || '';
+          state.lastImportMode = data.lastImportMode || 'RESTORED';
+          state.lastLoadedAt = data.lastLoadedAt || '';
+
+          els.viewRawBtn.disabled = !state.rawFileText && state.rawRows.length === 0;
+          els.showAllBtn.disabled = false;
+          els.storagePillText.textContent = `Local Storage (${source})`;
+
+          updateShowAllButton();
+          renderFilterPills();
+          updateStatusBanner();
+          renderResults();
+          showToast(`Restored ${state.records.length} records from local ${source}.`, 'info');
+        } else {
+          updateShowAllButton();
+          renderFilterPills();
+          updateStatusBanner();
+          renderResults();
+        }
+      }
+
+      initApp();
+    })();
+  </script>
+</body>
+</html>
