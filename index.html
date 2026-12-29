@@ -3,2100 +3,2341 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Test Database V4 • Local Storage Portal</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- SheetJS for real .xlsx export (graceful CSV fallback if offline/blocked) -->
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>AC Test Data Base V3</title>
   <style>
     :root {
-      --bg-navy: #0a1220;
-      --surface-card: #111c2f;
-      --surface-input: #0b1426;
-      --border-slate: #1e2d46;
-      --accent-teal: #2dd4bf;
-      --accent-teal-dark: #14b8a6;
+      --bg-top: #041020;
+      --bg-mid: #07192f;
+      --bg-bottom: #030a14;
+      --header-bg: rgba(3, 8, 16, 0.94);
+      --glass-surface-top: rgba(145, 174, 206, 0.28);
+      --glass-surface-bottom: rgba(88, 118, 152, 0.20);
+      --glass-surface-solid: rgba(112, 142, 176, 0.24);
+      --glass-border: rgba(215, 232, 250, 0.42);
+      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+      --glass-shadow: 0 14px 36px rgba(0, 6, 16, 0.48);
+      --input-glass: rgba(102, 128, 156, 0.42);
+      --input-border: rgba(218, 234, 252, 0.48);
+      --text-white: #ffffff;
+      --text-soft: #e2ecf7;
+      --text-muted: #c2d4e8;
+      --accent-dot: #14b8a6;
+      --btn-excel-bg: #15803d;
+      --btn-excel-hover: #16a34a;
+      --btn-pdf-bg: #dc2626;
+      --btn-pdf-hover: #ef4444;
+      --btn-danger-bg: #e11d48;
+      --btn-danger-hover: #f43f5e;
+      --btn-dark-bg: #070d16;
+      --btn-dark-hover: #111c2d;
+      --btn-amber-bg: #d97706;
+      --btn-amber-hover: #f59e0b;
     }
 
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
     html, body {
-      margin: 0;
-      padding: 0;
-      background-color: var(--bg-navy);
-      background-image:
-        radial-gradient(circle at 15% 0%, rgba(20, 184, 166, 0.08), transparent 40%),
-        radial-gradient(circle at 85% 10%, rgba(56, 189, 248, 0.06), transparent 35%);
-      color: #e2e8f0;
-      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
       min-height: 100vh;
     }
 
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #0b1426;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #1e2d46;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #33476b;
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      color: var(--text-white);
+      line-height: 1.5;
+      background-color: var(--bg-bottom);
+      background-image:
+        radial-gradient(ellipse 90% 55% at 50% 42%, rgba(28, 72, 118, 0.38) 0%, rgba(10, 31, 56, 0.12) 55%, transparent 100%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bottom) 100%);
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .card-surface {
-      background-color: var(--surface-card);
-      border: 1px solid var(--border-slate);
+    header {
+      background: var(--header-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 1.15rem 2.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.15rem;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.52);
     }
 
-    .input-surface {
-      background-color: var(--surface-input);
-      border: 1px solid var(--border-slate);
-      color: #f1f5f9;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
     }
-    .input-surface:focus {
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .brand h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--text-white);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #e2ecf7;
+      flex-shrink: 0;
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 400;
+      letter-spacing: 0.01em;
+    }
+
+    .db-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .update-mode {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.88rem;
+      color: var(--text-white);
+      font-weight: 600;
+    }
+
+    .update-mode label {
+      white-space: nowrap;
+      color: #e5eef8;
+    }
+
+    .update-mode select {
+      background: var(--btn-dark-bg);
+      color: var(--text-white);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 0.54rem 0.85rem;
+      border-radius: 7px;
+      font-size: 0.86rem;
+      font-weight: 500;
       outline: none;
-      border-color: var(--accent-teal-dark);
-      box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.15);
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
     }
 
-    .glow-dot {
-      box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.2), 0 0 10px rgba(45, 212, 191, 0.85);
-    }
-    .glow-dot-idle {
-      box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.15);
-    }
-
-    @keyframes fadeInUp {
-      from {
-        opacity: 0;
-        transform: translateY(6px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-    .animate-fade-in {
-      animation: fadeInUp 0.2s ease-out forwards;
+    .update-mode select:hover:not(:disabled),
+    .update-mode select:focus:not(:disabled) {
+      border-color: rgba(255, 255, 255, 0.65);
+      background: var(--btn-dark-hover);
     }
 
-    /* =====================================================================
-       PRINT / EXPORT PDF STYLES
-       Clean white report format hiding all interactive UI chrome
-       ===================================================================== */
-    @media print {
-      @page {
-        size: A4 landscape;
-        margin: 12mm;
-      }
+    .update-mode select:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
 
-      html, body {
-        background: #ffffff !important;
-        background-image: none !important;
-        color: #0f172a !important;
-        font-size: 10pt !important;
-      }
+    .btn {
+      font-family: inherit;
+      background: var(--btn-dark-bg);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 0.56rem 1.02rem;
+      border-radius: 7px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.16s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+    }
 
-      .no-print {
-        display: none !important;
-      }
+    .btn:hover:not(:disabled):not(.disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
+    }
 
-      #printHeader {
-        display: block !important;
-        margin-bottom: 14px;
-        padding-bottom: 10px;
-        border-bottom: 2px solid #0f172a;
-      }
+    .btn:active:not(:disabled):not(.disabled) {
+      transform: translateY(0);
+    }
 
-      .card-surface {
-        background: #ffffff !important;
-        border: 1px solid #cbd5e1 !important;
-        box-shadow: none !important;
-        color: #0f172a !important;
-        break-inside: avoid;
-        page-break-inside: avoid;
-      }
+    .btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
 
-      #cardsContainer {
-        display: grid !important;
-        grid-template-columns: 1fr !important;
-        gap: 10px !important;
-      }
+    .btn-primary {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.38);
+      color: #ffffff;
+      backdrop-filter: blur(8px);
+    }
 
-      #tableContainer {
-        border: 1px solid #cbd5e1 !important;
-      }
+    .btn-primary:hover:not(:disabled):not(.disabled) {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.72);
+    }
 
-      #tableContainer table {
-        color: #0f172a !important;
-        font-size: 8.5pt !important;
-      }
+    .btn-password {
+      background: linear-gradient(180deg, #f59e0b 0%, var(--btn-amber-bg) 100%);
+      border-color: rgba(254, 243, 199, 0.4);
+      color: #ffffff;
+    }
 
-      #tableContainer thead {
-        background: #f1f5f9 !important;
-        color: #0f172a !important;
-      }
+    .btn-password:hover:not(:disabled):not(.disabled) {
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      border-color: rgba(255, 255, 255, 0.6);
+    }
 
-      #tableContainer th, #tableContainer td {
-        border-color: #cbd5e1 !important;
-        color: #0f172a !important;
-      }
+    .btn-change-password {
+      background: rgba(15, 23, 42, 0.85);
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fef3c7;
+    }
 
-      .print-kv-box {
-        background: #f8fafc !important;
-        border: 1px solid #e2e8f0 !important;
-        color: #0f172a !important;
-      }
+    .btn-change-password:hover:not(:disabled):not(.disabled) {
+      background: rgba(30, 41, 59, 0.95);
+      border-color: #fbbf24;
+    }
 
-      .print-muted {
-        color: #475569 !important;
-      }
+    .btn-export-json {
+      background: var(--btn-dark-bg);
+      border-color: rgba(255, 255, 255, 0.32);
+      color: #ffffff;
+    }
 
-      .print-strong {
-        color: #0f172a !important;
+    .btn-export-json:hover:not(:disabled):not(.disabled) {
+      background: var(--btn-dark-hover);
+      border-color: rgba(255, 255, 255, 0.68);
+    }
+
+    .btn-danger {
+      background: var(--btn-danger-bg);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      padding: 0.56rem 1.15rem;
+    }
+
+    .btn-danger:hover:not(:disabled):not(.disabled) {
+      background: var(--btn-danger-hover);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .btn-excel {
+      background: linear-gradient(180deg, #1ea351 0%, var(--btn-excel-bg) 100%);
+      border-color: rgba(187, 247, 208, 0.35);
+      color: #ffffff;
+      padding: 0.58rem 1.15rem;
+    }
+
+    .btn-excel:hover:not(:disabled):not(.disabled) {
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      border-color: rgba(255, 255, 255, 0.55);
+    }
+
+    .btn-pdf {
+      background: linear-gradient(180deg, #ef4444 0%, var(--btn-pdf-bg) 100%);
+      border-color: rgba(254, 202, 202, 0.35);
+      color: #ffffff;
+      padding: 0.58rem 1.15rem;
+    }
+
+    .btn-pdf:hover:not(:disabled):not(.disabled) {
+      background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+      border-color: rgba(255, 255, 255, 0.55);
+    }
+
+    .btn-clear {
+      background: linear-gradient(180deg, #f43f5e 0%, var(--btn-danger-bg) 100%);
+      border-color: rgba(254, 202, 202, 0.35);
+      color: #ffffff;
+      padding: 0.72rem 1.45rem;
+      font-size: 0.88rem;
+      border-radius: 7px;
+      height: 44px;
+    }
+
+    .btn-clear:hover:not(:disabled):not(.disabled) {
+      background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+      border-color: rgba(255, 255, 255, 0.55);
+    }
+
+    .btn:disabled,
+    .btn.disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+      filter: saturate(0.6);
+      pointer-events: none;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    main {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 1.85rem 2.25rem 3.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .glass-panel {
+      background: linear-gradient(180deg, var(--glass-surface-top) 0%, var(--glass-surface-bottom) 100%);
+      backdrop-filter: blur(22px) saturate(135%);
+      -webkit-backdrop-filter: blur(22px) saturate(135%);
+      border: 1px solid var(--glass-border);
+      border-radius: 13px;
+      box-shadow: var(--glass-shadow), var(--glass-highlight);
+    }
+
+    .status-bar {
+      padding: 1.25rem 1.6rem;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .status-row {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      color: var(--text-white);
+      font-size: 0.96rem;
+      font-weight: 600;
+      letter-spacing: 0.005em;
+    }
+
+    .security-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.28rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(20, 184, 166, 0.2);
+      border: 1px solid rgba(94, 234, 212, 0.45);
+      color: #ccfbf1;
+    }
+
+    .security-badge.locked {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: rgba(252, 211, 77, 0.5);
+      color: #fef3c7;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-dot);
+      box-shadow: 0 0 10px rgba(20, 184, 166, 0.85);
+      flex-shrink: 0;
+    }
+
+    .dot.empty {
+      background: #94a3b8;
+      box-shadow: 0 0 8px rgba(148, 163, 184, 0.6);
+    }
+
+    .dot.locked {
+      background: #f59e0b;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.85);
+    }
+
+    .export-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    #recordCounter {
+      color: var(--text-soft);
+      font-size: 0.92rem;
+      font-weight: 500;
+      margin-right: 0.35rem;
+    }
+
+    .search-panel {
+      padding: 1.45rem 1.6rem 1.55rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .search-top-row {
+      display: grid;
+      grid-template-columns: 1.85fr 1fr auto;
+      gap: 1.1rem;
+      align-items: end;
+    }
+
+    @media (max-width: 960px) {
+      .search-top-row {
+        grid-template-columns: 1fr;
       }
+      header {
+        padding: 1rem 1.25rem;
+      }
+      main {
+        padding: 1.25rem 1.25rem 2.5rem;
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .field-group label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.055em;
+      color: var(--text-soft);
+      font-weight: 600;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 0.85rem;
+      width: 15px;
+      height: 15px;
+      color: rgba(255, 255, 255, 0.72);
+      pointer-events: none;
+    }
+
+    .field-group input,
+    .field-group select {
+      width: 100%;
+      height: 44px;
+      background: var(--input-glass);
+      border: 1px solid var(--input-border);
+      color: var(--text-white);
+      padding: 0 0.95rem;
+      border-radius: 7px;
+      font-size: 0.92rem;
+      font-weight: 400;
+      outline: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.16);
+    }
+
+    .field-group input.has-icon {
+      padding-left: 2.35rem;
+    }
+
+    .field-group input::placeholder {
+      color: rgba(235, 244, 255, 0.78);
+    }
+
+    .field-group input:focus,
+    .field-group select:focus {
+      background: rgba(112, 140, 170, 0.52);
+      border-color: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.16);
+    }
+
+    .field-group input:disabled,
+    .field-group select:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .field-group select option,
+    .update-mode select option {
+      background: #0a1b30;
+      color: #ffffff;
+    }
+
+    /* Multi-select chip filter rows */
+    .filter-chips-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      padding-top: 0.25rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .filter-chips-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .filter-chip {
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.42rem 0.85rem;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      background: rgba(10, 20, 36, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #e2ecf7;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      user-select: none;
+    }
+
+    .filter-chip .chip-count {
+      color: rgba(203, 213, 225, 0.82);
+      font-weight: 500;
+    }
+
+    .filter-chip:hover:not(:disabled) {
+      background: rgba(30, 48, 76, 0.85);
+      border-color: rgba(226, 232, 240, 0.65);
+      color: #ffffff;
+    }
+
+    .filter-chip.active-category {
+      background: rgba(99, 102, 241, 0.28);
+      border-color: #818cf8;
+      color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.45);
+    }
+
+    .filter-chip.active-type {
+      background: rgba(20, 184, 166, 0.26);
+      border-color: #2dd4bf;
+      color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.45);
+    }
+
+    .filter-chip:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(410px, 1fr));
+      gap: 1.35rem;
+    }
+
+    @media (max-width: 480px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      padding: 1.45rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.65);
+      box-shadow: 0 18px 42px rgba(0, 6, 18, 0.6), var(--glass-highlight);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 0.95rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+      padding-bottom: 0.8rem;
+    }
+
+    .supplier-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text-white);
+      word-break: break-word;
+      letter-spacing: -0.01em;
+    }
+
+    .supplier-subtitle {
+      font-size: 0.9rem;
+      color: var(--text-soft);
+      margin-top: 0.2rem;
+      word-break: break-word;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.42rem;
+      margin-top: 0.55rem;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.24rem 0.62rem;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+    }
+
+    .badge-location {
+      background: rgba(7, 22, 42, 0.48);
+      color: #e2ecf7;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+    }
+
+    .badge-type {
+      background: rgba(20, 184, 166, 0.25);
+      color: #ccfbf1;
+      border: 1px solid rgba(94, 234, 212, 0.45);
+    }
+
+    .badge-priority {
+      background: #ffffff;
+      color: #061426;
+      border: 1px solid #ffffff;
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    .detail-block {
+      margin-bottom: 0.85rem;
+    }
+
+    .detail-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 0.2rem;
+    }
+
+    .detail-value {
+      font-size: 0.9rem;
+      color: #f8fbff;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+      background: rgba(6, 20, 38, 0.46);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .contact-box {
+      background: rgba(6, 20, 38, 0.46);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 8px;
+      padding: 0.8rem 0.95rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      margin-top: auto;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .website-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      opacity: 0.92;
+    }
+
+    .website-link:hover {
+      opacity: 1;
+      text-decoration: underline;
+    }
+
+    .no-website {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 3.75rem 2rem;
+      min-height: 195px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-state h3 {
+      color: var(--text-white);
+      font-size: 1.38rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .empty-state p {
+      margin-top: 0.65rem;
+      font-size: 0.96rem;
+      color: rgba(235, 244, 255, 0.88);
+      max-width: 680px;
+    }
+
+    /* Security Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 8, 18, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      z-index: 500;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      padding: 1.6rem 1.75rem;
+      background: linear-gradient(180deg, rgba(16, 40, 68, 0.95) 0%, rgba(8, 22, 40, 0.97) 100%);
+      border: 1px solid rgba(215, 232, 250, 0.45);
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), var(--glass-highlight);
+      display: flex;
+      flex-direction: column;
+      gap: 1.05rem;
+    }
+
+    .modal-card h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .modal-desc {
+      font-size: 0.88rem;
+      color: var(--text-soft);
+      line-height: 1.45;
+    }
+
+    .modal-error {
+      font-size: 0.84rem;
+      color: #fecdd3;
+      background: rgba(225, 29, 72, 0.22);
+      border: 1px solid rgba(251, 113, 133, 0.48);
+      border-radius: 7px;
+      padding: 0.55rem 0.75rem;
+      display: none;
+    }
+
+    .modal-error.show {
+      display: block;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.65rem;
+      margin-top: 0.35rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: rgba(5, 14, 26, 0.94);
+      backdrop-filter: blur(12px);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      padding: 0.85rem 1.3rem;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 600;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
     }
   </style>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
-<body class="antialiased selection:bg-teal-500/30 selection:text-teal-200">
-  <!-- Main Application Shell -->
-  <div class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+<body>
 
-    <!-- Dedicated Print-Only Report Header -->
-    <div id="printHeader" class="hidden">
-      <div class="flex items-start justify-between gap-4">
-        <div>
-          <h1 class="text-xl font-bold text-slate-900">Test Database V4 — Export Report</h1>
-          <p id="printMetaLine" class="text-xs text-slate-600 mt-1"></p>
-        </div>
-        <div class="text-right text-xs text-slate-600">
-          <div id="printDateLine"></div>
-          <div id="printFilterLine" class="mt-0.5"></div>
-        </div>
-      </div>
-      <div id="printCostSummary" class="mt-3 p-2.5 rounded border border-slate-300 bg-slate-50 text-xs text-slate-800"></div>
+<header>
+  <div class="brand">
+    <div class="brand-title-row">
+      <h1>AC Test Data Base V3</h1>
+      <span class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </span>
     </div>
-
-    <!-- 1. Header -->
-    <header class="mb-5 no-print">
-      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white flex flex-wrap items-baseline gap-2">
-        <span>Test Database</span>
-        <span class="text-xs sm:text-sm font-semibold px-2 py-0.5 rounded-md bg-teal-500/15 text-[#2dd4bf] border border-teal-500/30">V4</span>
-      </h1>
-      <p class="text-xs sm:text-sm text-[#94a3b8] mt-1.5">
-        Local Independent Storage &bull; Multi-Select Filters &bull; Hidden Until Search &bull; Total Cost Summary &bull; Excel &amp; PDF Export
-      </p>
-    </header>
-
-    <!-- 2. Top Action Bar -->
-    <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 mb-6 no-print">
-      <!-- Storage Status Pill -->
-      <div
-        id="storageStatusPill"
-        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-[#14b8a6]/70 bg-[#14b8a6]/10 text-[#2dd4bf] select-none"
-        title="Data is stored locally in your browser's independent storage space (IndexedDB / localStorage) and stays on your device. Never uploaded to any server."
-      >
-        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <ellipse cx="12" cy="5" rx="9" ry="3"/>
-          <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
-          <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
-        </svg>
-        <span id="storagePillText">Local Independent Storage</span>
-      </div>
-
-      <!-- Import Mode Dropdown -->
-      <div class="inline-flex items-center gap-2">
-        <label for="importModeSelect" class="text-xs sm:text-sm text-[#94a3b8] whitespace-nowrap">Import Mode:</label>
-        <select
-          id="importModeSelect"
-          class="input-surface rounded-lg px-3 py-2 text-xs sm:text-sm font-medium pr-8 cursor-pointer"
-        >
-          <option value="merge">Append / Merge</option>
-          <option value="replace">Replace All</option>
-        </select>
-      </div>
-
-      <!-- Hidden File Input -->
-      <input
-        id="fileInput"
-        type="file"
-        accept=".csv,.json,text/csv,application/json"
-        class="hidden"
-      />
-
-      <!-- Load CSV / JSON Button -->
-      <button
-        id="loadFileBtn"
-        type="button"
-        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-[#14b8a6] bg-[#0f2933] hover:bg-[#143742] text-[#5eead4] transition-colors cursor-pointer"
-      >
-        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-          <polyline points="17 8 12 3 7 8"/>
-          <line x1="12" y1="3" x2="12" y2="15"/>
-        </svg>
-        <span>Load CSV / JSON</span>
-      </button>
-
-      <!-- Show All Tests (Cards) Button -->
-      <button
-        id="showAllBtn"
-        type="button"
-        disabled
-        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-sky-500/50 bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-sky-500/15"
-      >
-        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="7" height="7" rx="1"/>
-          <rect x="14" y="3" width="7" height="7" rx="1"/>
-          <rect x="3" y="14" width="7" height="7" rx="1"/>
-          <rect x="14" y="14" width="7" height="7" rx="1"/>
-        </svg>
-        <span id="showAllBtnLabel">Show All Tests (Cards)</span>
-      </button>
-
-      <!-- View Raw Data Button -->
-      <button
-        id="viewRawBtn"
-        type="button"
-        disabled
-        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-[#33476b] bg-[#1e2d4a] hover:bg-[#273a5e] text-slate-100 transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-[#1e2d4a]"
-      >
-        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-          <polyline points="14 2 14 8 20 8"/>
-          <line x1="16" y1="13" x2="8" y2="13"/>
-          <line x1="16" y1="17" x2="8" y2="17"/>
-        </svg>
-        <span>View Raw Data</span>
-      </button>
-
-      <!-- Export Excel Button -->
-      <button
-        id="exportExcelBtn"
-        type="button"
-        disabled
-        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-emerald-500/50 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-emerald-500/15"
-      >
-        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-          <polyline points="7 10 12 15 17 10"/>
-          <line x1="12" y1="15" x2="12" y2="3"/>
-        </svg>
-        <span>Export Excel</span>
-      </button>
-
-      <!-- Export PDF Button -->
-      <button
-        id="exportPdfBtn"
-        type="button"
-        disabled
-        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-indigo-500/50 bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-200 transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-indigo-500/15"
-      >
-        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="6 9 6 2 18 2 18 9"/>
-          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
-          <rect x="6" y="14" width="12" height="8"/>
-        </svg>
-        <span>Export PDF</span>
-      </button>
-
-      <!-- Clear Data Button -->
-      <button
-        id="resetAllBtn"
-        type="button"
-        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 transition-colors cursor-pointer"
-        title="Remove all stored records and raw data from independent storage"
-      >
-        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="3 6 5 6 21 6"/>
-          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-          <path d="M10 11v6"/>
-          <path d="M14 11v6"/>
-          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
-        </svg>
-        <span>Clear Data</span>
-      </button>
-    </div>
-
-    <!-- 3. Status & Total Cost KPI Strip -->
-    <section class="card-surface rounded-xl px-4 sm:px-5 py-3.5 mb-5 space-y-3 no-print">
-      <!-- Top Row: File Status & Displayed Count -->
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-slate-500 glow-dot-idle shrink-0"></span>
-          <span id="statusText" class="text-xs sm:text-sm font-medium text-slate-300 truncate">
-            No file loaded &bull; Load a CSV or JSON file to begin
-          </span>
-        </div>
-
-        <div class="flex items-center gap-3 shrink-0 justify-between sm:justify-end">
-          <span id="displayCountText" class="text-xs sm:text-sm text-[#94a3b8]">
-            0 of 0 tests displayed (hidden until search)
-          </span>
-        </div>
-      </div>
-
-      <!-- Bottom Row: Dynamic Total Cost Summary (based strictly on displayed results) -->
-      <div id="totalCostStrip" class="border-t border-[#1e2d46] pt-3">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-teal-400 shrink-0">
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="12" y1="1" x2="12" y2="23"/>
-              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
-            </svg>
-            <span>Total Cost (Displayed Results)</span>
-          </div>
-
-          <div id="totalCostMetrics" class="flex flex-wrap items-center gap-2 text-xs">
-            <span class="px-3 py-1.5 rounded-lg bg-[#0b1426] border border-[#1e2d46] text-[#94a3b8]">
-              Search or click "Show All Tests (Cards)" to calculate total cost
-            </span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. Search & Multi-Select Filter Panel -->
-    <section class="card-surface rounded-xl p-4 sm:p-5 mb-6 no-print space-y-4">
-      <!-- Top Row: Search Inputs & Clear Filters -->
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
-        <!-- Search Keyword -->
-        <div class="md:col-span-6">
-          <label for="searchInput" class="block text-[11px] font-semibold uppercase tracking-wider text-[#94a3b8] mb-2">
-            Search Keyword (All Fields)
-          </label>
-          <input
-            id="searchInput"
-            type="text"
-            placeholder="Search substance, test item, standard, method, notes..."
-            class="input-surface w-full rounded-lg px-3.5 py-2.5 text-sm placeholder:text-slate-500"
-          />
-        </div>
-
-        <!-- Category Keyword -->
-        <div class="md:col-span-4">
-          <label for="categoryKeywordInput" class="block text-[11px] font-semibold uppercase tracking-wider text-[#94a3b8] mb-2">
-            Category Keyword
-          </label>
-          <input
-            id="categoryKeywordInput"
-            type="text"
-            placeholder="e.g. Heavy Metals, Chair..."
-            class="input-surface w-full rounded-lg px-3.5 py-2.5 text-sm placeholder:text-slate-500"
-          />
-        </div>
-
-        <!-- Clear Filters -->
-        <div class="md:col-span-2">
-          <button
-            id="clearFiltersBtn"
-            type="button"
-            class="w-full px-3 py-2.5 rounded-lg text-xs font-semibold bg-[#254473] hover:bg-[#2d538c] text-white border border-blue-400/30 transition-colors cursor-pointer whitespace-nowrap"
-          >
-            Clear Filters
-          </button>
-        </div>
-      </div>
-
-      <!-- Multi-Select Filter Pill Groups -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-3 border-t border-[#1e2d46]">
-        <!-- Filter by Type (Multi-select pills) -->
-        <div class="lg:col-span-4">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#94a3b8]">
-              Filter by Type (Multi-Select)
-            </span>
-            <span id="typeSelectedCount" class="text-[11px] text-teal-400 font-medium hidden"></span>
-          </div>
-          <div id="typeFilterPills" class="flex flex-wrap gap-1.5 min-h-[34px] items-center">
-            <span class="text-xs text-slate-500">No types loaded</span>
-          </div>
-        </div>
-
-        <!-- Filter by Category (Multi-select pills) -->
-        <div class="lg:col-span-8">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#94a3b8]">
-              Filter by Category (Multi-Select)
-            </span>
-            <span id="categorySelectedCount" class="text-[11px] text-indigo-300 font-medium hidden"></span>
-          </div>
-          <div id="categoryFilterPills" class="flex flex-wrap gap-1.5 min-h-[34px] items-center">
-            <span class="text-xs text-slate-500">No categories loaded</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Sub-row: Supplier Info Toggle & View Toggle -->
-      <div class="pt-3 border-t border-[#1e2d46] flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-4">
-          <span class="text-xs text-[#94a3b8]">
-            Cards View displays <strong class="text-slate-200 font-medium">every non-empty field</strong> with zero truncation.
-          </span>
-
-          <!-- Subtle Supplier Info Toggle (unchecked by default) -->
-          <label class="inline-flex items-center gap-2 text-xs text-[#94a3b8] hover:text-slate-200 cursor-pointer select-none">
-            <input
-              id="showSuppliersToggle"
-              type="checkbox"
-              class="w-3.5 h-3.5 rounded border-slate-600 bg-[#0b1426] text-teal-500 focus:ring-teal-500/40 cursor-pointer accent-teal-500"
-            />
-            <span>Show supplier info</span>
-          </label>
-        </div>
-
-        <div class="inline-flex rounded-lg border border-[#1e2d46] bg-[#0b1426] p-0.5">
-          <button
-            id="cardViewBtn"
-            type="button"
-            class="px-3 py-1.5 rounded-md text-xs font-semibold bg-[#1e2d4a] text-[#2dd4bf] transition-colors cursor-pointer"
-          >
-            Cards View
-          </button>
-          <button
-            id="tableViewBtn"
-            type="button"
-            class="px-3 py-1.5 rounded-md text-xs font-semibold text-[#94a3b8] hover:text-slate-200 transition-colors cursor-pointer"
-          >
-            Table View
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. Main Results Area -->
-    <main id="resultsArea">
-      <!-- State 1: No Data Loaded -->
-      <div id="noDataLoadedState" class="card-surface rounded-xl px-6 py-16 sm:py-20 text-center no-print">
-        <div class="w-12 h-12 mx-auto mb-4 rounded-xl bg-[#0b1426] border border-[#1e2d46] flex items-center justify-center text-[#94a3b8]">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="17 8 12 3 7 8"/>
-            <line x1="12" y1="3" x2="12" y2="15"/>
-          </svg>
-        </div>
-        <h2 class="text-base sm:text-lg font-semibold text-white mb-1.5">
-          No Data Loaded
-        </h2>
-        <p class="text-xs sm:text-sm text-[#94a3b8] max-w-xl mx-auto">
-          Click <span class="text-[#5eead4] font-medium">'Load CSV / JSON'</span> to load a Chemical Test or Mechanical Test file into local independent storage. No supplier information is loaded by default.
-        </p>
-      </div>
-
-      <!-- State 2: Default Hidden State (after file is loaded) -->
-      <div id="emptyHiddenState" class="hidden card-surface rounded-xl px-6 py-16 sm:py-20 text-center no-print">
-        <div class="w-12 h-12 mx-auto mb-4 rounded-xl bg-[#0b1426] border border-[#1e2d46] flex items-center justify-center text-[#2dd4bf]/80">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-          </svg>
-        </div>
-        <h2 class="text-base sm:text-lg font-semibold text-white mb-1.5">
-          Tests Are Hidden by Default
-        </h2>
-        <p class="text-xs sm:text-sm text-[#94a3b8] max-w-xl mx-auto">
-          Enter a search keyword, toggle one or more <span class="text-slate-200 font-medium">Type</span> or <span class="text-slate-200 font-medium">Category</span> filter buttons, or click <span class="text-sky-300 font-medium">'Show All Tests (Cards)'</span> to display matching tests.
-        </p>
-      </div>
-
-      <!-- No Matches State -->
-      <div id="noMatchesState" class="hidden card-surface rounded-xl px-6 py-14 text-center no-print">
-        <h2 class="text-base font-semibold text-white mb-1">No Matching Tests Found</h2>
-        <p class="text-xs sm:text-sm text-[#94a3b8]">
-          Try adjusting your search keyword, Type filter buttons, or Category filter buttons.
-        </p>
-      </div>
-
-      <!-- Cards Results Container -->
-      <div id="cardsContainer" class="hidden grid grid-cols-1 xl:grid-cols-2 gap-4"></div>
-
-      <!-- Table Results Container -->
-      <div id="tableContainer" class="hidden card-surface rounded-xl overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs sm:text-sm">
-            <thead class="bg-[#0b1426] border-b border-[#1e2d46] text-[11px] uppercase tracking-wider text-[#94a3b8]">
-              <tr>
-                <th class="px-4 py-3 font-semibold whitespace-nowrap">Type</th>
-                <th class="px-4 py-3 font-semibold whitespace-nowrap">Category</th>
-                <th class="px-4 py-3 font-semibold min-w-[220px]">Test Name / Substance</th>
-                <th class="px-4 py-3 font-semibold min-w-[160px]">Method / Standard</th>
-                <th class="px-4 py-3 font-semibold whitespace-nowrap">Cost Summary</th>
-                <th class="px-4 py-3 font-semibold whitespace-nowrap">Lead Time</th>
-                <th class="px-4 py-3 font-semibold whitespace-nowrap">Source File</th>
-              </tr>
-            </thead>
-            <tbody id="tableBody" class="divide-y divide-[#1e2d46]/70"></tbody>
-          </table>
-        </div>
-      </div>
-    </main>
-
-    <!-- Subtle Local Storage Privacy Footer -->
-    <footer class="mt-8 text-center text-[11px] text-slate-500 no-print">
-      Storage &amp; privacy notice: Data is stored strictly inside your browser's local independent storage space (IndexedDB / localStorage) on this device. No external servers are used, and no supplier information is shown by default.
-    </footer>
+    <p>PBKDF2 Password Gate &bull; AES-GCM Encrypted Local Storage &bull; Zero Embedded Data</p>
   </div>
 
-  <!-- 6. Raw Data Viewer Modal -->
-  <div
-    id="rawDataModal"
-    class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-sm no-print"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="rawModalTitle"
-  >
-    <div class="card-surface rounded-2xl w-full max-w-6xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
-      <!-- Modal Header -->
-      <div class="px-5 py-4 border-b border-[#1e2d46] flex flex-wrap items-center justify-between gap-3 bg-[#0e172a]">
-        <div>
-          <h2 id="rawModalTitle" class="text-base sm:text-lg font-semibold text-white flex items-center gap-2">
-            <span>Raw Data Viewer</span>
-            <span id="rawFileMetaBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-300 border border-teal-500/30">
-              Stored Locally
-            </span>
-          </h2>
-          <p class="text-xs text-[#94a3b8] mt-0.5">
-            Exact loaded columns, rows, and raw file text from the most recent file.
+  <div class="db-controls">
+    <div class="update-mode" title="Choose how uploaded files update the local database">
+      <label for="importMode">Import Mode:</label>
+      <select id="importMode">
+        <option value="replace" selected>Replace Entire Database</option>
+        <option value="merge">Merge / Upsert by Key</option>
+      </select>
+    </div>
+
+    <button class="btn btn-password" id="passwordActionBtn" title="Set or unlock/lock password">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+      </svg>
+      <span id="passwordBtnLabel">Set Password</span>
+    </button>
+
+    <button class="btn btn-change-password" id="changePasswordBtn" disabled title="Change password and re-encrypt local database">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
+      </svg>
+      Change Password
+    </button>
+
+    <label class="btn btn-primary disabled" id="loadFileLabel" for="fileInput" title="Load a CSV or JSON test/protocol file into encrypted local browser storage">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+        <polyline points="17 8 12 3 7 8"></polyline>
+        <line x1="12" y1="3" x2="12" y2="15"></line>
+      </svg>
+      Load CSV / JSON
+    </label>
+    <input type="file" id="fileInput" accept=".csv,.json,text/csv,application/json" disabled />
+
+    <button class="btn btn-export-json" id="exportJsonBtn" disabled title="Download current local database as JSON">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="16 18 22 12 16 6"></polyline>
+        <polyline points="8 6 2 12 8 18"></polyline>
+      </svg>
+      Export JSON
+    </button>
+
+    <button class="btn btn-danger" id="resetDbBtn" disabled title="Clear all records from local storage (requires entering password twice)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="3 6 5 6 21 6"></polyline>
+        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+        <path d="M10 11v6"></path>
+        <path d="M14 11v6"></path>
+        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+      </svg>
+      Clear Database
+    </button>
+  </div>
+</header>
+
+<main>
+  <div class="status-bar glass-panel">
+    <div class="status-row">
+      <div class="status-pill">
+        <span class="dot locked" id="statusDot"></span>
+        <span id="dbStatusText">Security Setup Required &bull; Set Password to Unlock Portal</span>
+      </div>
+      <span class="security-badge locked" id="securityBadge">LOCKED &bull; PBKDF2 + AES-GCM</span>
+    </div>
+    <div class="export-actions">
+      <div id="recordCounter">
+        0 of 0 records displayed
+      </div>
+      <button class="btn btn-excel" id="exportExcelBtn" disabled title="Export currently displayed records to Excel (.xlsx) row by row">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="9" y1="13" x2="15" y2="17"></line>
+          <line x1="15" y1="13" x2="9" y2="17"></line>
+        </svg>
+        Export Excel
+      </button>
+      <button class="btn btn-pdf" id="exportPdfBtn" disabled title="Export currently displayed records to PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+        </svg>
+        Export PDF
+      </button>
+    </div>
+  </div>
+
+  <section class="search-panel glass-panel">
+    <div class="search-top-row">
+      <div class="field-group">
+        <label for="searchName">SEARCH TEST / KEYWORD</label>
+        <div class="input-wrap">
+          <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="text"
+            id="searchName"
+            class="has-icon"
+            placeholder="Type substance, entry, test method, product, or note..."
+            autocomplete="off"
+            disabled
+          />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="categorySearch">Keyword Filter (Category / Type)</label>
+        <input
+          type="text"
+          id="categorySearch"
+          placeholder="e.g. Chemical, Fire, Furniture..."
+          autocomplete="off"
+          disabled
+        />
+      </div>
+
+      <button class="btn btn-clear" id="clearFiltersBtn" disabled>Clear Filters</button>
+    </div>
+
+    <div class="filter-chips-section">
+      <div class="filter-chips-label">FILTER BY CATEGORY (MULTI-SELECT)</div>
+      <div class="chips-row" id="categoryChips"></div>
+    </div>
+
+    <div class="filter-chips-section">
+      <div class="filter-chips-label">FILTER BY TYPE (MULTI-SELECT)</div>
+      <div class="chips-row" id="typeChips"></div>
+    </div>
+  </section>
+
+  <section class="grid" id="supplierGrid"></section>
+</main>
+
+<!-- Password / Security Modal -->
+<div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <form class="modal-card" id="authForm" autocomplete="off">
+    <h2 id="modalTitle">Set &amp; Save Password</h2>
+    <p class="modal-desc" id="modalDesc">
+      First-time setup: create a password to protect this portal. Your password is verified using PBKDF2-SHA256 (250,000 iterations), and all CSV/JSON data is AES-GCM encrypted before saving to local storage.
+    </p>
+
+    <div class="field-group" id="fieldGroup0">
+      <label for="modalInput0" id="modalLabel0">Current Password</label>
+      <input type="password" id="modalInput0" placeholder="Enter current password" />
+    </div>
+
+    <div class="field-group" id="fieldGroup1">
+      <label for="modalInput1" id="modalLabel1">New Password</label>
+      <input type="password" id="modalInput1" placeholder="Enter password" required minlength="4" />
+    </div>
+
+    <div class="field-group" id="fieldGroup2">
+      <label for="modalInput2" id="modalLabel2">Confirm Password</label>
+      <input type="password" id="modalInput2" placeholder="Re-enter password" />
+    </div>
+
+    <div class="modal-error" id="modalError"></div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn btn-export-json" id="modalCancelBtn">Cancel</button>
+      <button type="submit" class="btn btn-password" id="modalSubmitBtn">Save Password</button>
+    </div>
+  </form>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const AUTH_KEY = "ac_test_db_v3_auth";
+  const ENC_DB_KEY = "ac_test_db_v3_enc_db";
+  const META_KEY = "ac_test_db_v3_enc_meta";
+  const PBKDF2_ITERATIONS = 250000;
+
+  // In-memory state only — never stored unencrypted
+  let database = [];
+  let currentFiltered = [];
+  let sessionKey = null;          // CryptoKey (AES-GCM 256) kept in memory only while unlocked
+  let isUnlocked = false;
+  let currentModalMode = "setup"; // "setup" | "unlock" | "change" | "clear"
+
+  // Multi-select filter state
+  let selectedCategories = new Set(); // empty = All
+  let selectedTypes = new Set();      // empty = All
+
+  // DOM Elements
+  const supplierGrid = document.getElementById("supplierGrid");
+  const searchNameInput = document.getElementById("searchName");
+  const categorySearchInput = document.getElementById("categorySearch");
+  const categoryChipsEl = document.getElementById("categoryChips");
+  const typeChipsEl = document.getElementById("typeChips");
+  const clearFiltersBtn = document.getElementById("clearFiltersBtn");
+  const fileInput = document.getElementById("fileInput");
+  const loadFileLabel = document.getElementById("loadFileLabel");
+  const importModeSelect = document.getElementById("importMode");
+  const exportJsonBtn = document.getElementById("exportJsonBtn");
+  const resetDbBtn = document.getElementById("resetDbBtn");
+  const passwordActionBtn = document.getElementById("passwordActionBtn");
+  const passwordBtnLabel = document.getElementById("passwordBtnLabel");
+  const changePasswordBtn = document.getElementById("changePasswordBtn");
+  const statusDot = document.getElementById("statusDot");
+  const dbStatusText = document.getElementById("dbStatusText");
+  const securityBadge = document.getElementById("securityBadge");
+  const recordCounter = document.getElementById("recordCounter");
+  const exportExcelBtn = document.getElementById("exportExcelBtn");
+  const exportPdfBtn = document.getElementById("exportPdfBtn");
+  const toastEl = document.getElementById("toast");
+
+  // Modal Elements
+  const authModal = document.getElementById("authModal");
+  const authForm = document.getElementById("authForm");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalDesc = document.getElementById("modalDesc");
+  const fieldGroup0 = document.getElementById("fieldGroup0");
+  const fieldGroup1 = document.getElementById("fieldGroup1");
+  const fieldGroup2 = document.getElementById("fieldGroup2");
+  const modalLabel0 = document.getElementById("modalLabel0");
+  const modalLabel1 = document.getElementById("modalLabel1");
+  const modalLabel2 = document.getElementById("modalLabel2");
+  const modalInput0 = document.getElementById("modalInput0");
+  const modalInput1 = document.getElementById("modalInput1");
+  const modalInput2 = document.getElementById("modalInput2");
+  const modalError = document.getElementById("modalError");
+  const modalCancelBtn = document.getElementById("modalCancelBtn");
+  const modalSubmitBtn = document.getElementById("modalSubmitBtn");
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastEl._timer);
+    toastEl._timer = setTimeout(() => toastEl.classList.remove("show"), 3400);
+  }
+
+  // ---- Web Crypto Helpers (PBKDF2 + AES-GCM) ----
+  function bytesToB64(bytes) {
+    let binary = "";
+    const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    for (let i = 0; i < arr.length; i++) binary += String.fromCharCode(arr[i]);
+    return btoa(binary);
+  }
+
+  function b64ToBytes(b64) {
+    const binary = atob(b64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  }
+
+  async function derivePBKDF2Bits(password, saltBytes, iterations = PBKDF2_ITERATIONS) {
+    const enc = new TextEncoder();
+    const baseKey = await crypto.subtle.importKey(
+      "raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]
+    );
+    const bits = await crypto.subtle.deriveBits(
+      { name: "PBKDF2", salt: saltBytes, iterations, hash: "SHA-256" },
+      baseKey,
+      256
+    );
+    return new Uint8Array(bits);
+  }
+
+  async function deriveAESKey(password, saltBytes, iterations = PBKDF2_ITERATIONS) {
+    const enc = new TextEncoder();
+    const baseKey = await crypto.subtle.importKey(
+      "raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]
+    );
+    return crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: saltBytes, iterations, hash: "SHA-256" },
+      baseKey,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt", "decrypt"]
+    );
+  }
+
+  async function encryptString(plaintext, key) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const encoded = new TextEncoder().encode(plaintext);
+    const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded);
+    return {
+      v: 3,
+      alg: "AES-GCM",
+      iv: bytesToB64(iv),
+      data: bytesToB64(new Uint8Array(cipherBuf))
+    };
+  }
+
+  async function decryptString(payload, key) {
+    const iv = b64ToBytes(payload.iv);
+    const data = b64ToBytes(payload.data);
+    const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, data);
+    return new TextDecoder().decode(plainBuf);
+  }
+
+  function hasSavedPassword() {
+    return Boolean(localStorage.getItem(AUTH_KEY));
+  }
+
+  function getAuthRecord() {
+    try {
+      const raw = localStorage.getItem(AUTH_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function verifyPassword(password) {
+    const rec = getAuthRecord();
+    if (!rec) return false;
+    const saltBytes = b64ToBytes(rec.salt);
+    const hashBytes = await derivePBKDF2Bits(password, saltBytes, rec.iterations || PBKDF2_ITERATIONS);
+    const candidate = bytesToB64(hashBytes);
+    return candidate === rec.hash;
+  }
+
+  // ---- Modal Control ----
+  function openModal(mode) {
+    currentModalMode = mode;
+    modalError.textContent = "";
+    modalError.classList.remove("show");
+    modalInput0.value = "";
+    modalInput1.value = "";
+    modalInput2.value = "";
+
+    if (mode === "setup") {
+      modalTitle.textContent = "Set & Save Password";
+      modalDesc.textContent =
+        "First-time use: set and save a password to enable Load, Export, Search, and encrypted storage (PBKDF2-SHA256 + AES-GCM).";
+      fieldGroup0.style.display = "none";
+      modalInput0.required = false;
+      fieldGroup1.style.display = "flex";
+      modalLabel1.textContent = "New Password (min 4 chars)";
+      modalInput1.placeholder = "Enter new password";
+      modalInput1.required = true;
+      fieldGroup2.style.display = "flex";
+      modalLabel2.textContent = "Confirm New Password";
+      modalInput2.placeholder = "Re-enter new password";
+      modalInput2.required = true;
+      modalSubmitBtn.textContent = "Save Password";
+      modalCancelBtn.style.display = "none";
+    } else if (mode === "unlock") {
+      modalTitle.textContent = "Unlock Database Portal";
+      modalDesc.textContent =
+        "Enter your password to unlock Load CSV / JSON, Export buttons, and decrypt your locally stored test database.";
+      fieldGroup0.style.display = "none";
+      modalInput0.required = false;
+      fieldGroup1.style.display = "flex";
+      modalLabel1.textContent = "Password";
+      modalInput1.placeholder = "Enter your password";
+      modalInput1.required = true;
+      fieldGroup2.style.display = "none";
+      modalInput2.required = false;
+      modalSubmitBtn.textContent = "Unlock";
+      modalCancelBtn.style.display = "inline-flex";
+    } else if (mode === "change") {
+      modalTitle.textContent = "Change Password";
+      modalDesc.textContent =
+        "Verify your current password and set a new password. Your locally stored database will be re-encrypted with AES-GCM under the new PBKDF2 key.";
+      fieldGroup0.style.display = "flex";
+      modalLabel0.textContent = "Current Password";
+      modalInput0.placeholder = "Enter current password";
+      modalInput0.required = true;
+      fieldGroup1.style.display = "flex";
+      modalLabel1.textContent = "New Password (min 4 chars)";
+      modalInput1.placeholder = "Enter new password";
+      modalInput1.required = true;
+      fieldGroup2.style.display = "flex";
+      modalLabel2.textContent = "Confirm New Password";
+      modalInput2.placeholder = "Re-enter new password";
+      modalInput2.required = true;
+      modalSubmitBtn.textContent = "Update Password";
+      modalCancelBtn.style.display = "inline-flex";
+    } else if (mode === "clear") {
+      modalTitle.textContent = "Confirm Clear Database (Double Password)";
+      modalDesc.textContent =
+        "To permanently clear all records from encrypted local storage, enter your password twice.";
+      fieldGroup0.style.display = "none";
+      modalInput0.required = false;
+      fieldGroup1.style.display = "flex";
+      modalLabel1.textContent = "Enter Password (1st Time)";
+      modalInput1.placeholder = "Enter password";
+      modalInput1.required = true;
+      fieldGroup2.style.display = "flex";
+      modalLabel2.textContent = "Re-enter Password (2nd Time)";
+      modalInput2.placeholder = "Re-enter password";
+      modalInput2.required = true;
+      modalSubmitBtn.textContent = "Clear Database";
+      modalCancelBtn.style.display = "inline-flex";
+    }
+
+    authModal.classList.add("open");
+    const firstVisible = mode === "change" ? modalInput0 : modalInput1;
+    setTimeout(() => firstVisible.focus(), 50);
+  }
+
+  function closeModal() {
+    authModal.classList.remove("open");
+    modalError.classList.remove("show");
+  }
+
+  function showModalError(msg) {
+    modalError.textContent = msg;
+    modalError.classList.add("show");
+  }
+
+  modalCancelBtn.addEventListener("click", () => {
+    if (currentModalMode === "setup" && !hasSavedPassword()) return;
+    closeModal();
+  });
+
+  authForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const p0 = modalInput0.value;
+    const p1 = modalInput1.value;
+    const p2 = modalInput2.value;
+
+    if (currentModalMode === "setup") {
+      if (p1.length < 4) {
+        showModalError("Password must be at least 4 characters long.");
+        return;
+      }
+      if (p1 !== p2) {
+        showModalError("Passwords do not match. Please re-enter.");
+        return;
+      }
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const hashBits = await derivePBKDF2Bits(p1, salt, PBKDF2_ITERATIONS);
+      const authRecord = {
+        v: 3,
+        kdf: "PBKDF2-SHA256",
+        iterations: PBKDF2_ITERATIONS,
+        salt: bytesToB64(salt),
+        hash: bytesToB64(hashBits)
+      };
+      localStorage.setItem(AUTH_KEY, JSON.stringify(authRecord));
+      sessionKey = await deriveAESKey(p1, salt, PBKDF2_ITERATIONS);
+      isUnlocked = true;
+      closeModal();
+      syncLockUI();
+      await loadEncryptedDatabase();
+      showToast("Password saved with PBKDF2. Portal unlocked.");
+      return;
+    }
+
+    if (currentModalMode === "unlock") {
+      const ok = await verifyPassword(p1);
+      if (!ok) {
+        showModalError("Incorrect password. Please try again.");
+        return;
+      }
+      const rec = getAuthRecord();
+      sessionKey = await deriveAESKey(p1, b64ToBytes(rec.salt), rec.iterations || PBKDF2_ITERATIONS);
+      isUnlocked = true;
+      closeModal();
+      syncLockUI();
+      await loadEncryptedDatabase();
+      showToast("Unlocked & decrypted local database.");
+      return;
+    }
+
+    if (currentModalMode === "change") {
+      const currentOk = await verifyPassword(p0);
+      if (!currentOk) {
+        showModalError("Current password is incorrect.");
+        return;
+      }
+      if (p1.length < 4) {
+        showModalError("New password must be at least 4 characters long.");
+        return;
+      }
+      if (p1 !== p2) {
+        showModalError("New passwords do not match. Please re-enter.");
+        return;
+      }
+
+      if (!sessionKey) {
+        const rec = getAuthRecord();
+        sessionKey = await deriveAESKey(p0, b64ToBytes(rec.salt), rec.iterations || PBKDF2_ITERATIONS);
+        isUnlocked = true;
+        await loadEncryptedDatabase();
+      }
+
+      const newSalt = crypto.getRandomValues(new Uint8Array(16));
+      const newHashBits = await derivePBKDF2Bits(p1, newSalt, PBKDF2_ITERATIONS);
+      const newAuthRecord = {
+        v: 3,
+        kdf: "PBKDF2-SHA256",
+        iterations: PBKDF2_ITERATIONS,
+        salt: bytesToB64(newSalt),
+        hash: bytesToB64(newHashBits)
+      };
+
+      const newSessionKey = await deriveAESKey(p1, newSalt, PBKDF2_ITERATIONS);
+      localStorage.setItem(AUTH_KEY, JSON.stringify(newAuthRecord));
+      sessionKey = newSessionKey;
+      isUnlocked = true;
+
+      if (localStorage.getItem(ENC_DB_KEY) || database.length > 0) {
+        await saveEncryptedDatabase(
+          lastMetaLabel
+            ? `${lastMetaLabel.split("•")[0].trim()} • Re-encrypted with new password • ${new Date().toLocaleString()}`
+            : `Encrypted Database Active • ${database.length} Records • Re-encrypted ${new Date().toLocaleString()}`
+        );
+      }
+
+      closeModal();
+      syncLockUI();
+      showToast("Password changed and local database re-encrypted.");
+      return;
+    }
+
+    if (currentModalMode === "clear") {
+      if (!p1 || !p2) {
+        showModalError("Please enter your password in both fields.");
+        return;
+      }
+      if (p1 !== p2) {
+        showModalError("The two password entries do not match.");
+        return;
+      }
+      const ok = await verifyPassword(p1);
+      if (!ok) {
+        showModalError("Incorrect password. Database was NOT cleared.");
+        return;
+      }
+      localStorage.removeItem(ENC_DB_KEY);
+      localStorage.removeItem(META_KEY);
+      database = [];
+      currentFiltered = [];
+      selectedCategories.clear();
+      selectedTypes.clear();
+      searchNameInput.value = "";
+      categorySearchInput.value = "";
+      closeModal();
+      renderFilterChips();
+      updateStatusUI();
+      renderRecords();
+      showToast("Cleared encrypted local database. 0 records remaining.");
+    }
+  });
+
+  // ---- Lock / Unlock UI Sync ----
+  function syncLockUI() {
+    const pwdSet = hasSavedPassword();
+    if (!pwdSet) {
+      passwordBtnLabel.textContent = "Set Password";
+    } else if (isUnlocked) {
+      passwordBtnLabel.textContent = "Lock Portal";
+    } else {
+      passwordBtnLabel.textContent = "Unlock Portal";
+    }
+
+    const enabled = isUnlocked && pwdSet;
+
+    changePasswordBtn.disabled = !pwdSet;
+    fileInput.disabled = !enabled;
+    loadFileLabel.classList.toggle("disabled", !enabled);
+    importModeSelect.disabled = !enabled;
+    exportJsonBtn.disabled = !enabled;
+    resetDbBtn.disabled = !enabled;
+
+    searchNameInput.disabled = !enabled;
+    categorySearchInput.disabled = !enabled;
+    clearFiltersBtn.disabled = !enabled;
+
+    if (enabled) {
+      securityBadge.classList.remove("locked");
+      securityBadge.textContent = "UNLOCKED • PBKDF2 + AES-GCM";
+    } else {
+      securityBadge.classList.add("locked");
+      securityBadge.textContent = pwdSet ? "LOCKED • ENTER PASSWORD" : "SETUP REQUIRED • LOCKED";
+    }
+
+    updateExportButtons();
+    updateStatusUI();
+    renderFilterChips();
+    renderRecords();
+  }
+
+  passwordActionBtn.addEventListener("click", () => {
+    if (!hasSavedPassword()) {
+      openModal("setup");
+    } else if (isUnlocked) {
+      isUnlocked = false;
+      sessionKey = null;
+      database = [];
+      currentFiltered = [];
+      selectedCategories.clear();
+      selectedTypes.clear();
+      searchNameInput.value = "";
+      categorySearchInput.value = "";
+      syncLockUI();
+      showToast("Portal locked. Plaintext data cleared from memory.");
+    } else {
+      openModal("unlock");
+    }
+  });
+
+  changePasswordBtn.addEventListener("click", () => {
+    if (!hasSavedPassword()) {
+      openModal("setup");
+      return;
+    }
+    openModal("change");
+  });
+
+  // ---- Status & Database Helpers ----
+  let lastMetaLabel = "";
+
+  function updateStatusUI() {
+    if (!hasSavedPassword()) {
+      statusDot.className = "dot locked";
+      dbStatusText.textContent = "Security Setup Required • Set & Save Password to Begin";
+      return;
+    }
+    if (!isUnlocked) {
+      statusDot.className = "dot locked";
+      const hasEncData = Boolean(localStorage.getItem(ENC_DB_KEY));
+      dbStatusText.textContent = hasEncData
+        ? "Portal Locked • Encrypted Database Stored Locally (Enter Password to Unlock)"
+        : "Portal Locked • Enter Password to Unlock";
+      return;
+    }
+    if (database.length === 0) {
+      statusDot.className = "dot empty";
+      dbStatusText.textContent = "Local Database Empty (0 Records) • Load CSV / JSON to Begin";
+    } else {
+      statusDot.className = "dot";
+      dbStatusText.textContent = lastMetaLabel || `Encrypted Database Active • ${database.length} Records Stored Locally`;
+    }
+  }
+
+  // Flexible field extractor that ignores UTF-8 BOM and matches bilingual column headers by prefix
+  function getField(raw, exactKeys, prefixKeys = []) {
+    const entries = Object.entries(raw);
+    for (const k of exactKeys) {
+      const target = k.toLowerCase();
+      for (const [rk, rv] of entries) {
+        const cleanKey = rk.replace(/^\uFEFF/, "").trim().toLowerCase();
+        if (cleanKey === target && rv !== undefined && rv !== null && String(rv).trim() !== "") {
+          return String(rv).trim();
+        }
+      }
+    }
+    for (const p of prefixKeys) {
+      const pref = p.toLowerCase();
+      for (const [rk, rv] of entries) {
+        const cleanKey = rk.replace(/^\uFEFF/, "").trim().toLowerCase();
+        if (cleanKey.startsWith(pref) && rv !== undefined && rv !== null && String(rv).trim() !== "") {
+          return String(rv).trim();
+        }
+      }
+    }
+    return "";
+  }
+
+  function normalizeRecord(raw) {
+    const substanceEn = getField(
+      raw,
+      ["Substance (EN)", "Substance / Restriction (EN)", "Test Name", "Test name", "test_name", "Supplier name", "Supplier Name", "name", "Name"],
+      ["substance (en)", "substance / restriction (en)", "test name"]
+    );
+    const substanceCn = getField(
+      raw,
+      ["Substance (CN)", "Substance / Restriction (CN)"],
+      ["substance (cn)", "substance / restriction (cn)"]
+    );
+    const type = getField(raw, ["Type", "Test Type"], ["type"]);
+    const category = getField(raw, ["Category"], ["category"]);
+    const sourceFile = getField(raw, ["Source File"], ["source file"]);
+    const product = getField(raw, ["Product", "Products"], ["product"]);
+    const keyEntries = getField(raw, ["Key Entries", "Entry"], ["key entries"]);
+    const testMethod = getField(raw, ["Test Method", "Test Method / Instrument"], ["test method"]);
+    const estRmb = getField(raw, ["CN/HK Est. RMB"], ["cn/hk est. rmb"]);
+    const stdLead = getField(raw, ["Standard Lead Time", "Standard Lead Time (Working Days)"], ["standard lead time"]);
+    const expLead = getField(raw, ["Express Lead Time"], ["express lead time"]);
+    const composite = getField(raw, ["Composite Testing", "Composite Testing Eligible?"], ["composite testing"]);
+    const notesEn = getField(raw, ["Notes (EN)", "Practical Notes & Cost Optimization (EN)"], ["notes (en)", "practical notes & cost optimization (en)"]);
+    const notesCn = getField(raw, ["Notes (CN)", "Practical Notes & Cost Optimization (CN)"], ["notes (cn)", "practical notes & cost optimization (cn)"]);
+    const plannedQty = getField(raw, ["Planned Materials", "Planned Materials / Colors"], ["planned materials"]);
+    const estUsd = getField(raw, ["Est. Budget (USD)", "Est. Total Budget (USD Mid)"], ["est. budget", "est. total budget"]);
+
+    // Legacy supplier fallback fields
+    const priority = getField(raw, ["Priority"], ["priority"]);
+    const location = getField(raw, ["Location", "Address"], ["location"]);
+    const status = getField(raw, ["Status", "Remarks", "Remark"], ["status"]);
+    const contact = getField(raw, ["Contact information", "Contact", "Email", "Phone"], ["contact"]);
+    const website = getField(raw, ["Website", "URL", "Web"], ["website"]);
+
+    const isProtocol = Boolean(substanceEn || testMethod || keyEntries || sourceFile);
+    const recordKey = [type, category, substanceEn || product, keyEntries].filter(Boolean).join(" | ").toLowerCase();
+
+    return {
+      isProtocol,
+      recordKey,
+      "Type": type,
+      "Category": category,
+      "Source File": sourceFile,
+      "Substance (EN)": substanceEn,
+      "Substance (CN)": substanceCn,
+      "Product": product,
+      "Key Entries": keyEntries,
+      "Test Method": testMethod,
+      "CN/HK Est. RMB": estRmb,
+      "Standard Lead Time": stdLead,
+      "Express Lead Time": expLead,
+      "Composite Testing": composite,
+      "Notes (EN)": notesEn,
+      "Notes (CN)": notesCn,
+      "Planned Materials": plannedQty,
+      "Est. Budget (USD)": estUsd,
+      // Legacy fields
+      "Priority": priority,
+      "Location": location,
+      "Status": status,
+      "Contact": contact,
+      "Website": website
+    };
+  }
+
+  function formatUrl(url) {
+    if (!url) return "";
+    const trimmed = url.trim();
+    if (/^https?:\/\//i.test(trimmed)) return trimmed;
+    if (/^www\./i.test(trimmed) || trimmed.includes(".")) return "https://" + trimmed;
+    return "";
+  }
+
+  async function loadEncryptedDatabase() {
+    if (!isUnlocked || !sessionKey) return;
+    try {
+      const encDbStr = localStorage.getItem(ENC_DB_KEY);
+      if (encDbStr) {
+        const payload = JSON.parse(encDbStr);
+        const decrypted = await decryptString(payload, sessionKey);
+        const parsed = JSON.parse(decrypted);
+        database = Array.isArray(parsed) ? parsed.map(normalizeRecord) : [];
+      } else {
+        database = [];
+      }
+
+      const encMetaStr = localStorage.getItem(META_KEY);
+      if (encMetaStr) {
+        const metaPayload = JSON.parse(encMetaStr);
+        lastMetaLabel = await decryptString(metaPayload, sessionKey);
+      } else {
+        lastMetaLabel = "";
+      }
+    } catch (err) {
+      console.error("Decryption error:", err);
+      database = [];
+      lastMetaLabel = "";
+      showToast("Failed to decrypt stored database.");
+    }
+    selectedCategories.clear();
+    selectedTypes.clear();
+    updateStatusUI();
+    renderFilterChips();
+    renderRecords();
+  }
+
+  async function saveEncryptedDatabase(metaLabel) {
+    if (!isUnlocked || !sessionKey) {
+      showToast("Portal is locked. Unlock before saving.");
+      return;
+    }
+    try {
+      const encPayload = await encryptString(JSON.stringify(database), sessionKey);
+      localStorage.setItem(ENC_DB_KEY, JSON.stringify(encPayload));
+      if (metaLabel) {
+        lastMetaLabel = metaLabel;
+        const encMeta = await encryptString(metaLabel, sessionKey);
+        localStorage.setItem(META_KEY, JSON.stringify(encMeta));
+      }
+      updateStatusUI();
+    } catch (err) {
+      console.error(err);
+      showToast("Warning: Browser localStorage quota exceeded.");
+    }
+  }
+
+  function renderFilterChips() {
+    const disabled = !isUnlocked || database.length === 0;
+
+    const catCounts = new Map();
+    const typeCounts = new Map();
+
+    database.forEach(item => {
+      const cat = (item["Category"] || "").trim();
+      const typ = (item["Type"] || "").trim();
+      if (cat) catCounts.set(cat, (catCounts.get(cat) || 0) + 1);
+      if (typ) typeCounts.set(typ, (typeCounts.get(typ) || 0) + 1);
+    });
+
+    const sortedCats = Array.from(catCounts.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+    const sortedTypes = Array.from(typeCounts.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+
+    selectedCategories = new Set(Array.from(selectedCategories).filter(c => catCounts.has(c)));
+    selectedTypes = new Set(Array.from(selectedTypes).filter(t => typeCounts.has(t)));
+
+    const allCatActive = selectedCategories.size === 0;
+    categoryChipsEl.innerHTML = [
+      `<button type="button" class="filter-chip ${allCatActive ? "active-category" : ""}" data-filter-group="category" data-value="__ALL__" ${disabled ? "disabled" : ""}>All <span class="chip-count">(${database.length})</span></button>`,
+      ...sortedCats.map(([cat, count]) => {
+        const active = selectedCategories.has(cat);
+        return `<button type="button" class="filter-chip ${active ? "active-category" : ""}" data-filter-group="category" data-value="${escapeHtml(cat)}" ${disabled ? "disabled" : ""}>${escapeHtml(cat)} <span class="chip-count">(${count})</span></button>`;
+      })
+    ].join("");
+
+    const allTypeActive = selectedTypes.size === 0;
+    typeChipsEl.innerHTML = [
+      `<button type="button" class="filter-chip ${allTypeActive ? "active-type" : ""}" data-filter-group="type" data-value="__ALL__" ${disabled ? "disabled" : ""}>All <span class="chip-count">(${database.length})</span></button>`,
+      ...sortedTypes.map(([typ, count]) => {
+        const active = selectedTypes.has(typ);
+        return `<button type="button" class="filter-chip ${active ? "active-type" : ""}" data-filter-group="type" data-value="${escapeHtml(typ)}" ${disabled ? "disabled" : ""}>${escapeHtml(typ)} <span class="chip-count">(${count})</span></button>`;
+      })
+    ].join("");
+  }
+
+  function handleChipClick(e) {
+    const chip = e.target.closest(".filter-chip");
+    if (!chip || chip.disabled || !isUnlocked) return;
+
+    const group = chip.dataset.filterGroup;
+    const value = chip.dataset.value;
+
+    if (group === "category") {
+      if (value === "__ALL__") selectedCategories.clear();
+      else if (selectedCategories.has(value)) selectedCategories.delete(value);
+      else selectedCategories.add(value);
+    } else if (group === "type") {
+      if (value === "__ALL__") selectedTypes.clear();
+      else if (selectedTypes.has(value)) selectedTypes.delete(value);
+      else selectedTypes.add(value);
+    }
+
+    renderFilterChips();
+    renderRecords();
+  }
+
+  categoryChipsEl.addEventListener("click", handleChipClick);
+  typeChipsEl.addEventListener("click", handleChipClick);
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function hasActiveFilter() {
+    return Boolean(
+      searchNameInput.value.trim() ||
+      categorySearchInput.value.trim() ||
+      selectedCategories.size > 0 ||
+      selectedTypes.size > 0
+    );
+  }
+
+  function updateExportButtons() {
+    const canExport = isUnlocked && currentFiltered.length > 0;
+    if (exportExcelBtn) exportExcelBtn.disabled = !canExport;
+    if (exportPdfBtn) exportPdfBtn.disabled = !canExport;
+  }
+
+  function renderRecords() {
+    if (!isUnlocked) {
+      currentFiltered = [];
+      updateExportButtons();
+      recordCounter.textContent = "Locked — enter password to access database";
+      supplierGrid.innerHTML = `
+        <div class="empty-state glass-panel">
+          <h3>${hasSavedPassword() ? "Database Portal Locked" : "First-Time Password Setup Required"}</h3>
+          <p>
+            ${hasSavedPassword()
+              ? "Click <strong>Unlock Portal</strong> in the header and enter your password to unlock Load, Export, and decrypt your locally stored test data."
+              : "Click <strong>Set Password</strong> to create your PBKDF2-protected password before using AC Test Data Base V3."}
           </p>
         </div>
+      `;
+      return;
+    }
 
-        <div class="flex items-center gap-2">
-          <div class="inline-flex rounded-lg border border-[#1e2d46] bg-[#0b1426] p-0.5">
-            <button
-              id="rawTabTableBtn"
-              type="button"
-              class="px-3 py-1.5 rounded-md text-xs font-semibold bg-[#1e2d4a] text-[#2dd4bf] cursor-pointer"
-            >
-              Raw Table
-            </button>
-            <button
-              id="rawTabTextBtn"
-              type="button"
-              class="px-3 py-1.5 rounded-md text-xs font-semibold text-[#94a3b8] hover:text-slate-200 cursor-pointer"
-            >
-              Raw Text / JSON
-            </button>
-          </div>
-          <button
-            id="closeRawModalBtn"
-            type="button"
-            class="p-2 rounded-lg text-[#94a3b8] hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
-            aria-label="Close Raw Data Viewer"
-          >
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18"/>
-              <line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
-          </button>
+    if (database.length === 0) {
+      currentFiltered = [];
+      updateExportButtons();
+      recordCounter.textContent = "0 of 0 records displayed";
+      supplierGrid.innerHTML = `
+        <div class="empty-state glass-panel">
+          <h3>No Test Records Loaded (0 Records)</h3>
+          <p>
+            This V3 portal contains zero built-in data. Click <strong>Load CSV / JSON</strong> in the header to import and AES-GCM encrypt your <strong>Testing Protocol.csv</strong> file into local storage.
+          </p>
         </div>
-      </div>
+      `;
+      return;
+    }
 
-      <!-- Modal Body -->
-      <div class="flex-1 overflow-auto p-4 sm:p-5 bg-[#0a1220]">
-        <div id="rawTableTab" class="overflow-x-auto rounded-lg border border-[#1e2d46]">
-          <table class="w-full text-left text-xs">
-            <thead id="rawTableHead" class="bg-[#111c2f] text-slate-300 sticky top-0 z-10 border-b border-[#1e2d46]"></thead>
-            <tbody id="rawTableBody" class="divide-y divide-[#1d2b45] text-slate-300 bg-[#0b1426]"></tbody>
-          </table>
+    const nameQuery = searchNameInput.value.trim().toLowerCase();
+    const keywordQuery = categorySearchInput.value.trim().toLowerCase();
+    const activeCatSet = new Set(Array.from(selectedCategories).map(c => c.toLowerCase()));
+    const activeTypeSet = new Set(Array.from(selectedTypes).map(t => t.toLowerCase()));
+
+    const filtered = database.filter(rec => {
+      const searchable = [
+        rec["Substance (EN)"],
+        rec["Substance (CN)"],
+        rec["Type"],
+        rec["Category"],
+        rec["Product"],
+        rec["Key Entries"],
+        rec["Test Method"],
+        rec["Notes (EN)"],
+        rec["Notes (CN)"],
+        rec["Source File"],
+        rec["Location"],
+        rec["Status"],
+        rec["Contact"]
+      ].join(" ").toLowerCase();
+
+      const matchesName = !nameQuery || searchable.includes(nameQuery);
+      const matchesCatChips = activeCatSet.size === 0 || activeCatSet.has((rec["Category"] || "").toLowerCase());
+      const matchesTypeChips = activeTypeSet.size === 0 || activeTypeSet.has((rec["Type"] || "").toLowerCase());
+      const matchesKeyword =
+        !keywordQuery ||
+        (rec["Category"] || "").toLowerCase().includes(keywordQuery) ||
+        (rec["Type"] || "").toLowerCase().includes(keywordQuery);
+
+      return matchesName && matchesCatChips && matchesTypeChips && matchesKeyword;
+    });
+
+    currentFiltered = filtered;
+    updateExportButtons();
+    recordCounter.textContent = hasActiveFilter()
+      ? `Showing ${filtered.length} of ${database.length} records`
+      : `Showing all ${filtered.length} of ${database.length} records`;
+
+    if (filtered.length === 0) {
+      supplierGrid.innerHTML = `
+        <div class="empty-state glass-panel">
+          <h3>No Matching Records Found</h3>
+          <p>Try adjusting your test/keyword search or category/type multi-select filters.</p>
         </div>
-
-        <div id="rawTextTab" class="hidden">
-          <div class="flex items-center justify-between mb-2">
-            <span id="rawTextStats" class="text-xs text-[#94a3b8]"></span>
-            <button
-              id="copyRawTextBtn"
-              type="button"
-              class="px-3 py-1 rounded-md text-xs font-medium bg-[#1e2d4a] hover:bg-[#273a5e] text-slate-200 border border-[#33476b] cursor-pointer"
-            >
-              Copy Text
-            </button>
-          </div>
-          <pre
-            id="rawTextPre"
-            class="w-full p-4 rounded-lg border border-[#1e2d46] bg-[#0b1426] text-slate-300 text-xs font-mono whitespace-pre overflow-auto max-h-[62vh] leading-relaxed"
-          ></pre>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast Notification Container -->
-  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none no-print"></div>
-
-  <script>
-    (function () {
-      'use strict';
-
-      // =========================================================================
-      // PERSISTENT INDEPENDENT STORAGE (IndexedDB with localStorage fallback)
-      // =========================================================================
-      const IDB_NAME = 'TestDatabaseV4_Store';
-      const IDB_VERSION = 1;
-      const IDB_STORE = 'portalState';
-      const IDB_KEY = 'currentData';
-      const LS_KEY = 'TestDatabaseV4_FallbackState';
-
-      function openIDB() {
-        return new Promise((resolve, reject) => {
-          if (!('indexedDB' in window)) {
-            reject(new Error('IndexedDB not supported'));
-            return;
-          }
-          const req = indexedDB.open(IDB_NAME, IDB_VERSION);
-          req.onupgradeneeded = (e) => {
-            const db = e.target.result;
-            if (!db.objectStoreNames.contains(IDB_STORE)) {
-              db.createObjectStore(IDB_STORE);
-            }
-          };
-          req.onsuccess = (e) => resolve(e.target.result);
-          req.onerror = (e) => reject(e.target.error || new Error('IndexedDB open error'));
-        });
-      }
-
-      async function savePersistedState(payload) {
-        try {
-          const db = await openIDB();
-          await new Promise((resolve, reject) => {
-            const tx = db.transaction(IDB_STORE, 'readwrite');
-            const store = tx.objectStore(IDB_STORE);
-            const putReq = store.put(payload, IDB_KEY);
-            putReq.onsuccess = () => resolve();
-            putReq.onerror = () => reject(putReq.error);
-          });
-          db.close();
-          // Ensure stale fallback is cleared if IndexedDB succeeded
-          try { localStorage.removeItem(LS_KEY); } catch (_) {}
-          return 'IndexedDB';
-        } catch (err) {
-          console.warn('IndexedDB save failed, trying localStorage fallback:', err);
-          try {
-            localStorage.setItem(LS_KEY, JSON.stringify(payload));
-            return 'localStorage';
-          } catch (lsErr) {
-            console.warn('localStorage fallback save failed:', lsErr);
-            return null;
-          }
-        }
-      }
-
-      async function loadPersistedState() {
-        try {
-          const db = await openIDB();
-          const data = await new Promise((resolve, reject) => {
-            const tx = db.transaction(IDB_STORE, 'readonly');
-            const store = tx.objectStore(IDB_STORE);
-            const getReq = store.get(IDB_KEY);
-            getReq.onsuccess = () => resolve(getReq.result || null);
-            getReq.onerror = () => reject(getReq.error);
-          });
-          db.close();
-          if (data) return { data, source: 'IndexedDB' };
-        } catch (err) {
-          console.warn('IndexedDB load failed, checking localStorage fallback:', err);
-        }
-
-        try {
-          const raw = localStorage.getItem(LS_KEY);
-          if (raw) return { data: JSON.parse(raw), source: 'localStorage' };
-        } catch (lsErr) {
-          console.warn('localStorage fallback load failed:', lsErr);
-        }
-        return { data: null, source: null };
-      }
-
-      async function clearPersistedState() {
-        try {
-          const db = await openIDB();
-          await new Promise((resolve, reject) => {
-            const tx = db.transaction(IDB_STORE, 'readwrite');
-            const store = tx.objectStore(IDB_STORE);
-            const clearReq = store.clear();
-            clearReq.onsuccess = () => resolve();
-            clearReq.onerror = () => reject(clearReq.error);
-          });
-          db.close();
-        } catch (err) {
-          console.warn('IndexedDB clear failed:', err);
-        }
-
-        try {
-          localStorage.removeItem(LS_KEY);
-        } catch (lsErr) {
-          console.warn('localStorage clear failed:', lsErr);
-        }
-      }
-
-      // Supplier column detection (hidden by default unless user checks "Show supplier info")
-      const SUPPLIER_COL_REGEX = /(supplier|vendor|lab\s*name|laboratory|testing\s*lab|供应商|实验室|检测机构)/i;
-
-      function isSupplierColumn(colName) {
-        return SUPPLIER_COL_REGEX.test(String(colName || ''));
-      }
-
-      // =========================================================================
-      // APPLICATION STATE (Hydrated from Independent Storage on load)
-      // =========================================================================
-      const state = {
-        records: [],              // Normalized records preserving EVERY original field
-        loadedFiles: [],          // List of loaded file names
-        rawHeaders: [],           // Raw headers of most recently loaded file
-        rawRows: [],              // Raw rows of most recently loaded file
-        rawFileText: '',          // Exact raw text of most recently loaded file
-        lastFileName: '',
-        lastImportMode: '',
-        lastLoadedAt: '',
-        showAll: false,
-        showSuppliers: false,     // Default: NO supplier info shown
-        selectedTypes: new Set(), // Multi-select Type filters
-        selectedCats: new Set(),  // Multi-select Category filters
-        viewMode: 'cards',        // 'cards' | 'table'
-        rawTab: 'table',          // 'table' | 'text'
-        lastFiltered: []          // Currently matched/displayed records for export
-      };
-
-      const els = {
-        fileInput: document.getElementById('fileInput'),
-        loadFileBtn: document.getElementById('loadFileBtn'),
-        showAllBtn: document.getElementById('showAllBtn'),
-        showAllBtnLabel: document.getElementById('showAllBtnLabel'),
-        importModeSelect: document.getElementById('importModeSelect'),
-        viewRawBtn: document.getElementById('viewRawBtn'),
-        exportExcelBtn: document.getElementById('exportExcelBtn'),
-        exportPdfBtn: document.getElementById('exportPdfBtn'),
-        resetAllBtn: document.getElementById('resetAllBtn'),
-        storagePillText: document.getElementById('storagePillText'),
-        statusDot: document.getElementById('statusDot'),
-        statusText: document.getElementById('statusText'),
-        displayCountText: document.getElementById('displayCountText'),
-        totalCostMetrics: document.getElementById('totalCostMetrics'),
-        cardViewBtn: document.getElementById('cardViewBtn'),
-        tableViewBtn: document.getElementById('tableViewBtn'),
-        searchInput: document.getElementById('searchInput'),
-        categoryKeywordInput: document.getElementById('categoryKeywordInput'),
-        typeFilterPills: document.getElementById('typeFilterPills'),
-        categoryFilterPills: document.getElementById('categoryFilterPills'),
-        typeSelectedCount: document.getElementById('typeSelectedCount'),
-        categorySelectedCount: document.getElementById('categorySelectedCount'),
-        showSuppliersToggle: document.getElementById('showSuppliersToggle'),
-        clearFiltersBtn: document.getElementById('clearFiltersBtn'),
-        noDataLoadedState: document.getElementById('noDataLoadedState'),
-        emptyHiddenState: document.getElementById('emptyHiddenState'),
-        noMatchesState: document.getElementById('noMatchesState'),
-        cardsContainer: document.getElementById('cardsContainer'),
-        tableContainer: document.getElementById('tableContainer'),
-        tableBody: document.getElementById('tableBody'),
-        rawDataModal: document.getElementById('rawDataModal'),
-        rawFileMetaBadge: document.getElementById('rawFileMetaBadge'),
-        rawTabTableBtn: document.getElementById('rawTabTableBtn'),
-        rawTabTextBtn: document.getElementById('rawTabTextBtn'),
-        closeRawModalBtn: document.getElementById('closeRawModalBtn'),
-        rawTableTab: document.getElementById('rawTableTab'),
-        rawTableHead: document.getElementById('rawTableHead'),
-        rawTableBody: document.getElementById('rawTableBody'),
-        rawTextTab: document.getElementById('rawTextTab'),
-        rawTextPre: document.getElementById('rawTextPre'),
-        rawTextStats: document.getElementById('rawTextStats'),
-        copyRawTextBtn: document.getElementById('copyRawTextBtn'),
-        printMetaLine: document.getElementById('printMetaLine'),
-        printDateLine: document.getElementById('printDateLine'),
-        printFilterLine: document.getElementById('printFilterLine'),
-        printCostSummary: document.getElementById('printCostSummary'),
-        toastContainer: document.getElementById('toastContainer')
-      };
-
-      // =========================================================================
-      // UTILITY HELPERS
-      // =========================================================================
-      function escapeHtml(value) {
-        if (value === null || value === undefined) return '';
-        return String(value)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#039;');
-      }
-
-      function formatTimestamp(date) {
-        const pad = (n) => String(n).padStart(2, '0');
-        return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}, ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
-      }
-
-      function formatMoney(num, symbol = '') {
-        if (!Number.isFinite(num)) return '—';
-        return `${symbol}${num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-      }
-
-      function showToast(message, type = 'info') {
-        const colors = {
-          success: 'border-teal-500/50 bg-[#0f2933] text-teal-200',
-          error: 'border-rose-500/50 bg-[#2a121b] text-rose-200',
-          info: 'border-slate-600/70 bg-[#111c2f] text-slate-200'
-        };
-        const toast = document.createElement('div');
-        toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium animate-fade-in ${colors[type] || colors.info}`;
-        toast.textContent = message;
-        els.toastContainer.appendChild(toast);
-
-        setTimeout(() => {
-          toast.style.opacity = '0';
-          toast.style.transition = 'opacity 0.25s ease';
-          setTimeout(() => toast.remove(), 260);
-        }, 3500);
-      }
-
-      // Persist snapshot of state data
-      async function persistCurrentState() {
-        if (state.records.length === 0) {
-          await clearPersistedState();
-          return;
-        }
-        const payload = {
-          records: state.records,
-          loadedFiles: state.loadedFiles,
-          rawHeaders: state.rawHeaders,
-          rawRows: state.rawRows,
-          rawFileText: state.rawFileText,
-          lastFileName: state.lastFileName,
-          lastImportMode: state.lastImportMode,
-          lastLoadedAt: state.lastLoadedAt
-        };
-        const engine = await savePersistedState(payload);
-        if (engine) {
-          els.storagePillText.textContent = `Local Storage (${engine})`;
-        }
-      }
-
-      // =========================================================================
-      // RFC 4180 CSV PARSER (handles quoted commas & embedded newlines)
-      // =========================================================================
-      function parseCSV(text) {
-        const rows = [];
-        let currentRow = [];
-        let currentField = '';
-        let inQuotes = false;
-
-        const input = text.charCodeAt(0) === 0xFEFF ? text.slice(1) : text;
-
-        for (let i = 0; i < input.length; i++) {
-          const char = input[i];
-          const nextChar = input[i + 1];
-
-          if (inQuotes) {
-            if (char === '"') {
-              if (nextChar === '"') {
-                currentField += '"';
-                i++;
-              } else {
-                inQuotes = false;
-              }
-            } else {
-              currentField += char;
-            }
-          } else {
-            if (char === '"') {
-              inQuotes = true;
-            } else if (char === ',') {
-              currentRow.push(currentField);
-              currentField = '';
-            } else if (char === '\r' && nextChar === '\n') {
-              currentRow.push(currentField);
-              rows.push(currentRow);
-              currentRow = [];
-              currentField = '';
-              i++;
-            } else if (char === '\n' || char === '\r') {
-              currentRow.push(currentField);
-              rows.push(currentRow);
-              currentRow = [];
-              currentField = '';
-            } else {
-              currentField += char;
-            }
-          }
-        }
-
-        if (currentField.length > 0 || currentRow.length > 0) {
-          currentRow.push(currentField);
-          rows.push(currentRow);
-        }
-
-        return rows.filter((row) => row.some((cell) => String(cell || '').trim() !== ''));
-      }
-
-      // =========================================================================
-      // SMART HEADER ROW DETECTION
-      // =========================================================================
-      function detectHeaderRowIndex(rows) {
-        const keywords = [
-          'substance', 'test', 'lead time', 'cost', 'usd', 'rmb', 'gbp', 'eur',
-          'ref row', 'method', 'instrument', 'audit', 'status', 'restriction',
-          'composite', 'notes', 'budget', 'category', 'type',
-          '测试', '报价', '民用', '商用', '分组', '产品类别', '标准', '周期', '备注'
-        ];
-
-        const maxScan = Math.min(rows.length, 25);
-        for (let i = 0; i < maxScan; i++) {
-          const row = rows[i];
-          const nonEmptyCells = row.filter((c) => String(c || '').trim() !== '');
-          if (nonEmptyCells.length < 3) continue;
-
-          const joined = nonEmptyCells.join(' ').toLowerCase();
-          const hits = keywords.filter((kw) => joined.includes(kw)).length;
-          if (hits >= 2 || nonEmptyCells.length >= 5) {
-            return i;
-          }
-        }
-        return 0;
-      }
-
-      function cleanHeader(h) {
-        return String(h || '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
-      }
-
-      function findColIndex(headersLower, matchGroups) {
-        for (const group of matchGroups) {
-          const idx = headersLower.findIndex((h) => group.every((token) => h.includes(token)));
-          if (idx !== -1) return idx;
-        }
-        return -1;
-      }
-
-      // =========================================================================
-      // SMART COST EXTRACTION
-      // =========================================================================
-      function extractNumbersFromPriceCell(raw) {
-        if (!raw) return { numbers: [], min: null, max: null, hasMultipleTiers: false };
-        const str = String(raw).trim();
-        if (!str || /^(tbd|n\/a|na|-|—|nil|none|待定|无|面议)$/i.test(str)) {
-          return { numbers: [], min: null, max: null, hasMultipleTiers: false };
-        }
-
-        const cleaned = str
-          .replace(/(?:level|tier|class|grade|阶段|级别)\s*\d+\s*[:：\-]?/gi, ' ')
-          .replace(/,/g, '');
-
-        const matches = cleaned.match(/\d+(?:\.\d+)?/g);
-        if (!matches) return { numbers: [], min: null, max: null, hasMultipleTiers: false };
-
-        const numbers = matches
-          .map((m) => parseFloat(m))
-          .filter((n) => Number.isFinite(n) && n >= 0);
-
-        if (numbers.length === 0) {
-          return { numbers: [], min: null, max: null, hasMultipleTiers: false };
-        }
-
-        return {
-          numbers,
-          min: Math.min(...numbers),
-          max: Math.max(...numbers),
-          hasMultipleTiers: numbers.length > 1
-        };
-      }
-
-      function detectType(explicitType, fileName, allTextLower) {
-        if (explicitType && explicitType.trim() !== '') {
-          return explicitType.trim();
-        }
-        const fn = String(fileName || '').toLowerCase();
-        if (fn.includes('mech') || fn.includes('物理') || fn.includes('机械') || fn.includes('家具')) {
-          return 'Mechanical';
-        }
-        if (fn.includes('chem') || fn.includes('化学')) {
-          return 'Chemical';
-        }
-        if (/(民用报价|商用报价|sofa|chair|table|bed|storage|cabinet|en 12520|en 16139|bifma|structural|stability|strength|durability|drop test|mechanical)/.test(allTextLower)) {
-          return 'Mechanical';
-        }
-        if (/(substance|icp-ms|gc-ms|heavy metal|phthalate|azo|pah|formaldehyde|en 1811|chemical|lead|cadmium)/.test(allTextLower)) {
-          return 'Chemical';
-        }
-        return 'General';
-      }
-
-      function detectCategory(explicitCategory, allTextLower) {
-        if (explicitCategory && explicitCategory.trim() !== '') {
-          return explicitCategory.trim();
-        }
-        if (/(lead|cadmium|mercury|nickel|arsenic|antimony|barium|selenium|heavy metal|icp-ms|en 1811)/.test(allTextLower)) {
-          return 'Heavy Metals';
-        }
-        if (/(phthalate|dehp|dbp|bbp|dibp|dinp|didp|dnop|plasticizer)/.test(allTextLower)) {
-          return 'Phthalates';
-        }
-        if (/(azo|dye|colorant|colourant|disperse|arylamine)/.test(allTextLower)) {
-          return 'Dyes & Colorants';
-        }
-        if (/(pah|polycyclic|rubber|elastomer|bap|benzo)/.test(allTextLower)) {
-          return 'Rubber / PAHs';
-        }
-        if (/(chromium|cr\(vi\)|cr vi|chrome|leather|tanning)/.test(allTextLower)) {
-          return 'Leather / Chromium';
-        }
-        if (/(pvc|polymer|plastic|bisphenol|bpa|styrene|monomer|sccp|mccp)/.test(allTextLower)) {
-          return 'Plastics / Polymers';
-        }
-        if (/(solvent|voc|benzene|toluene|xylene|dmf|dmfa|dma|formaldehyde|aldehyde|headspace)/.test(allTextLower)) {
-          return 'Solvents / VOCs';
-        }
-        if (/(biocide|preservative|dmfu|fungicide|mold|mould|triclosan|isothiazolinone|paraben)/.test(allTextLower)) {
-          return 'Biocides / Preservatives';
-        }
-        if (/(sofa|chair|seating|stool|bench|armchair|沙发|椅|凳)/.test(allTextLower)) {
-          return 'Sofas & Chairs';
-        }
-        if (/(table|desk|dining|coffee table|桌)/.test(allTextLower)) {
-          return 'Tables';
-        }
-        if (/(storage|cabinet|wardrobe|shelf|bookcase|drawer|柜|架)/.test(allTextLower)) {
-          return 'Storage';
-        }
-        if (/(bed|mattress|bunk|headboard|bedroom|床|卧室)/.test(allTextLower)) {
-          return 'Bedroom';
-        }
-        return 'General / Other';
-      }
-
-      // =========================================================================
-      // RECORD NORMALIZATION (Preserves EVERY original non-empty column!)
-      // =========================================================================
-      function normalizeRecords(headers, dataRows, fileName) {
-        const cleanHeaders = headers.map((h, i) => cleanHeader(h) || `Column ${i + 1}`);
-        const headersLower = cleanHeaders.map((h) => h.toLowerCase());
-
-        const colMap = {
-          refRow: findColIndex(headersLower, [['ref', 'row'], ['ref'], ['id'], ['no.'], ['序号']]),
-          type: findColIndex(headersLower, [['测试类型'], ['test type'], ['type']]),
-          category: findColIndex(headersLower, [['分组'], ['产品类别'], ['category'], ['group']]),
-          title: findColIndex(headersLower, [
-            ['substance', 'en'], ['restriction', 'en'], ['test name', 'en'],
-            ['测试项目'], ['项目名称'], ['产品名称'], ['substance'], ['test name'], ['item'], ['chemical']
-          ]),
-          subtitle: findColIndex(headersLower, [['substance', 'cn'], ['restriction', 'cn'], ['test name', 'cn'], ['中文']]),
-          method: findColIndex(headersLower, [['method'], ['instrument'], ['standard'], ['测试标准'], ['标准'], ['方法']]),
-          leadTime: findColIndex(headersLower, [['standard lead time'], ['lead time'], ['测试周期'], ['周期']]),
-          leadTimeExp: findColIndex(headersLower, [['express lead time'], ['express'], ['加急']]),
-          usdMin: findColIndex(headersLower, [['cn/hk', 'min'], ['min', 'usd'], ['cost min']]),
-          usdMax: findColIndex(headersLower, [['cn/hk', 'max'], ['max', 'usd'], ['cost max']]),
-          usdMid: findColIndex(headersLower, [['total budget'], ['usd mid'], ['budget']]),
-          rmbChem: findColIndex(headersLower, [['cn/hk', 'rmb'], ['est. rmb'], ['rmb'], ['cny']]),
-          rmbDomestic: findColIndex(headersLower, [['民用报价'], ['民用']]),
-          rmbCommercial: findColIndex(headersLower, [['商用报价'], ['商用']])
-        };
-
-        const getVal = (row, idx) => (idx >= 0 && idx < row.length ? String(row[idx] ?? '').trim() : '');
-
-        const normalized = [];
-        for (const row of dataRows) {
-          const nonEmpty = row.filter((c) => String(c || '').trim() !== '');
-          if (nonEmpty.length === 0) continue;
-
-          const rawObj = {};
-          cleanHeaders.forEach((h, i) => {
-            rawObj[h] = row[i] !== undefined ? String(row[i]).trim() : '';
-          });
-
-          const allValuesText = Object.values(rawObj).join(' ');
-          const allTextLower = allValuesText.toLowerCase();
-
-          const explicitType = getVal(row, colMap.type);
-          const explicitCategory = getVal(row, colMap.category);
-
-          const type = detectType(explicitType, fileName, allTextLower);
-          const category = detectCategory(explicitCategory, allTextLower);
-
-          const primaryTitle =
-            getVal(row, colMap.title) ||
-            getVal(row, colMap.subtitle) ||
-            nonEmpty[0] ||
-            'Unnamed Test';
-
-          const subtitle = getVal(row, colMap.subtitle);
-          const method = getVal(row, colMap.method);
-          const leadTimeStd = getVal(row, colMap.leadTime);
-          const leadTimeExp = getVal(row, colMap.leadTimeExp);
-
-          const usdMinParsed = extractNumbersFromPriceCell(getVal(row, colMap.usdMin));
-          const usdMaxParsed = extractNumbersFromPriceCell(getVal(row, colMap.usdMax));
-          const usdMidParsed = extractNumbersFromPriceCell(getVal(row, colMap.usdMid));
-          const rmbChemParsed = extractNumbersFromPriceCell(getVal(row, colMap.rmbChem));
-          const rmbDomParsed = extractNumbersFromPriceCell(getVal(row, colMap.rmbDomestic));
-          const rmbComParsed = extractNumbersFromPriceCell(getVal(row, colMap.rmbCommercial));
-
-          const isDomesticColSameAsGeneric = colMap.rmbDomestic !== -1 && colMap.rmbDomestic === colMap.rmbChem;
-          const isCommercialColSameAsGeneric = colMap.rmbCommercial !== -1 && colMap.rmbCommercial === colMap.rmbChem;
-
-          const costSummaryParts = [];
-          if (usdMinParsed.min !== null || usdMaxParsed.max !== null) {
-            const minS = usdMinParsed.min !== null ? `$${usdMinParsed.min}` : '';
-            const maxS = usdMaxParsed.max !== null ? `$${usdMaxParsed.max}` : '';
-            costSummaryParts.push(minS && maxS ? `${minS}–${maxS}` : (minS || maxS));
-          } else if (usdMidParsed.min !== null) {
-            costSummaryParts.push(`$${usdMidParsed.min} (Mid)`);
-          }
-          if (rmbDomParsed.min !== null) {
-            costSummaryParts.push(`民用: ¥${rmbDomParsed.min.toLocaleString()}${rmbDomParsed.hasMultipleTiers ? ' (min tier)' : ''}`);
-          }
-          if (rmbComParsed.min !== null) {
-            costSummaryParts.push(`商用: ¥${rmbComParsed.min.toLocaleString()}${rmbComParsed.hasMultipleTiers ? ' (min tier)' : ''}`);
-          }
-          if (!isDomesticColSameAsGeneric && !isCommercialColSameAsGeneric && rmbChemParsed.min !== null && rmbDomParsed.min === null && rmbComParsed.min === null) {
-            costSummaryParts.push(`¥${rmbChemParsed.min.toLocaleString()}${rmbChemParsed.hasMultipleTiers ? ' (min tier)' : ''}`);
-          }
-
-          normalized.push({
-            _key: `${fileName}||${primaryTitle}||${getVal(row, colMap.refRow)}||${category}`.toLowerCase(),
-            sourceFile: fileName,
-            type,
-            category,
-            title: primaryTitle,
-            subtitle: subtitle !== primaryTitle ? subtitle : '',
-            method,
-            leadTimeStd,
-            leadTimeExp,
-            costSummary: costSummaryParts.join(' | ') || 'TBD / N/A',
-            costs: {
-              usdMin: usdMinParsed.min,
-              usdMax: usdMaxParsed.max,
-              usdMid: usdMidParsed.min !== null
-                ? usdMidParsed.min
-                : (usdMinParsed.min !== null && usdMaxParsed.max !== null
-                  ? (usdMinParsed.min + usdMaxParsed.max) / 2
-                  : (usdMinParsed.min ?? usdMaxParsed.max)),
-              rmbGeneral: (!isDomesticColSameAsGeneric && !isCommercialColSameAsGeneric && rmbDomParsed.min === null && rmbComParsed.min === null)
-                ? rmbChemParsed.min
-                : null,
-              rmbGeneralMax: (!isDomesticColSameAsGeneric && !isCommercialColSameAsGeneric && rmbDomParsed.min === null && rmbComParsed.min === null)
-                ? rmbChemParsed.max
-                : null,
-              rmbDomestic: rmbDomParsed.min,
-              rmbDomesticMax: rmbDomParsed.max,
-              rmbDomesticMulti: rmbDomParsed.hasMultipleTiers,
-              rmbCommercial: rmbComParsed.min,
-              rmbCommercialMax: rmbComParsed.max,
-              rmbCommercialMulti: rmbComParsed.hasMultipleTiers
-            },
-            rawObj,
-            _searchText: `${type} ${category} ${fileName} ${allTextLower}`.toLowerCase(),
-            _categorySearchText: `${category} ${type}`.toLowerCase()
-          });
-        }
-
-        return { cleanHeaders, normalized };
-      }
-
-      // =========================================================================
-      // FILE LOADING
-      // =========================================================================
-      function handleFileSelected(file) {
-        if (!file) return;
-        const reader = new FileReader();
-
-        reader.onload = async function (event) {
-          try {
-            const rawText = String(event.target.result || '');
-            const ext = file.name.split('.').pop().toLowerCase();
-            let headers = [];
-            let dataRows = [];
-
-            if (ext === 'json') {
-              const parsed = JSON.parse(rawText);
-              const arr = Array.isArray(parsed)
-                ? parsed
-                : (parsed && Array.isArray(parsed.data) ? parsed.data : [parsed]);
-
-              if (!arr.length || typeof arr[0] !== 'object' || arr[0] === null) {
-                throw new Error('JSON must be an array of objects.');
-              }
-
-              const keySet = new Set();
-              arr.forEach((obj) => {
-                if (obj && typeof obj === 'object') {
-                  Object.keys(obj).forEach((k) => keySet.add(k));
-                }
-              });
-              headers = Array.from(keySet);
-              dataRows = arr.map((obj) => headers.map((k) => (obj && obj[k] !== undefined && obj[k] !== null ? String(obj[k]) : '')));
-            } else {
-              const allRows = parseCSV(rawText);
-              if (allRows.length < 2) {
-                throw new Error('CSV file appears to be empty or has no data rows.');
-              }
-              const headerIdx = detectHeaderRowIndex(allRows);
-              headers = allRows[headerIdx];
-              dataRows = allRows.slice(headerIdx + 1);
-            }
-
-            const { cleanHeaders, normalized } = normalizeRecords(headers, dataRows, file.name);
-            if (normalized.length === 0) {
-              throw new Error('No valid test records could be parsed from the file.');
-            }
-
-            const mode = els.importModeSelect.value; // 'merge' or 'replace'
-            let added = 0;
-            let updated = 0;
-
-            if (mode === 'replace') {
-              state.records = normalized;
-              state.loadedFiles = [file.name];
-              state.selectedTypes.clear();
-              state.selectedCats.clear();
-              added = normalized.length;
-            } else {
-              const map = new Map();
-              state.records.forEach((r) => map.set(r._key, r));
-              normalized.forEach((r) => {
-                if (map.has(r._key)) updated++;
-                else added++;
-                map.set(r._key, r);
-              });
-              state.records = Array.from(map.values());
-              if (!state.loadedFiles.includes(file.name)) {
-                state.loadedFiles.push(file.name);
-              }
-            }
-
-            state.rawHeaders = cleanHeaders;
-            state.rawRows = dataRows;
-            state.rawFileText = rawText;
-            state.lastFileName = file.name;
-            state.lastImportMode = mode.toUpperCase();
-            state.lastLoadedAt = formatTimestamp(new Date());
-
-            els.viewRawBtn.disabled = false;
-            els.showAllBtn.disabled = false;
-
-            await persistCurrentState();
-
-            updateShowAllButton();
-            renderFilterPills();
-            updateStatusBanner();
-            renderResults();
-
-            if (mode === 'replace') {
-              showToast(`Loaded & saved "${file.name}" (${normalized.length} tests).`, 'success');
-            } else {
-              showToast(`Merged & saved "${file.name}" (+${added} new, ${updated} updated).`, 'success');
-            }
-          } catch (err) {
-            console.error('File parse error:', err);
-            showToast(`Failed to load file: ${err.message}`, 'error');
-          } finally {
-            els.fileInput.value = '';
-          }
-        };
-
-        reader.onerror = function () {
-          showToast('Could not read the selected file.', 'error');
-          els.fileInput.value = '';
-        };
-
-        reader.readAsText(file, 'UTF-8');
-      }
-
-      // =========================================================================
-      // TOTAL COST CALCULATION
-      // =========================================================================
-      function calculateTotalCost(records) {
-        const totals = {
-          usdMin: 0,
-          usdMax: 0,
-          usdMid: 0,
-          hasUsd: false,
-          usdCount: 0,
-          rmbGeneral: 0,
-          rmbGeneralMax: 0,
-          rmbGeneralCount: 0,
-          rmbDomestic: 0,
-          rmbDomesticMax: 0,
-          rmbDomesticCount: 0,
-          rmbDomesticMulti: false,
-          rmbCommercial: 0,
-          rmbCommercialMax: 0,
-          rmbCommercialCount: 0,
-          rmbCommercialMulti: false,
-          quotedCount: 0,
-          tbdCount: 0
-        };
-
-        for (const r of records) {
-          const c = r.costs;
-          let hasAnyQuote = false;
-
-          if (c.usdMid !== null && Number.isFinite(c.usdMid)) {
-            totals.hasUsd = true;
-            totals.usdCount++;
-            totals.usdMid += c.usdMid;
-            totals.usdMin += c.usdMin !== null ? c.usdMin : c.usdMid;
-            totals.usdMax += c.usdMax !== null ? c.usdMax : c.usdMid;
-            hasAnyQuote = true;
-          }
-
-          if (c.rmbGeneral !== null && Number.isFinite(c.rmbGeneral)) {
-            totals.rmbGeneralCount++;
-            totals.rmbGeneral += c.rmbGeneral;
-            totals.rmbGeneralMax += c.rmbGeneralMax !== null ? c.rmbGeneralMax : c.rmbGeneral;
-            hasAnyQuote = true;
-          }
-
-          if (c.rmbDomestic !== null && Number.isFinite(c.rmbDomestic)) {
-            totals.rmbDomesticCount++;
-            totals.rmbDomestic += c.rmbDomestic;
-            totals.rmbDomesticMax += c.rmbDomesticMax !== null ? c.rmbDomesticMax : c.rmbDomestic;
-            if (c.rmbDomesticMulti) totals.rmbDomesticMulti = true;
-            hasAnyQuote = true;
-          }
-
-          if (c.rmbCommercial !== null && Number.isFinite(c.rmbCommercial)) {
-            totals.rmbCommercialCount++;
-            totals.rmbCommercial += c.rmbCommercial;
-            totals.rmbCommercialMax += c.rmbCommercialMax !== null ? c.rmbCommercialMax : c.rmbCommercial;
-            if (c.rmbCommercialMulti) totals.rmbCommercialMulti = true;
-            hasAnyQuote = true;
-          }
-
-          if (hasAnyQuote) totals.quotedCount++;
-          else totals.tbdCount++;
-        }
-
-        return totals;
-      }
-
-      function renderTotalCostStrip(records, isVisible) {
-        if (!isVisible || records.length === 0) {
-          els.totalCostMetrics.innerHTML = `
-            <span class="px-3 py-1.5 rounded-lg bg-[#0b1426] border border-[#1e2d46] text-[#94a3b8]">
-              ${state.records.length === 0 ? 'No data loaded' : 'Search or click "Show All Tests (Cards)" to calculate total cost'}
-            </span>
+      `;
+      return;
+    }
+
+    supplierGrid.innerHTML = filtered
+      .map(rec => {
+        const title = escapeHtml(rec["Substance (EN)"] || "Unnamed Test");
+        const subtitle = escapeHtml(rec["Substance (CN)"]);
+        const category = escapeHtml(rec["Category"] || "Uncategorized");
+        const type = escapeHtml(rec["Type"]);
+        const product = escapeHtml(rec["Product"]);
+        const keyEntries = escapeHtml(rec["Key Entries"]);
+        const testMethod = escapeHtml(rec["Test Method"]);
+        const estRmb = escapeHtml(rec["CN/HK Est. RMB"]);
+        const estUsd = escapeHtml(rec["Est. Budget (USD)"]);
+        const stdLead = escapeHtml(rec["Standard Lead Time"]);
+        const expLead = escapeHtml(rec["Express Lead Time"]);
+        const composite = escapeHtml(rec["Composite Testing"]);
+        const notesEn = escapeHtml(rec["Notes (EN)"]);
+        const notesCn = escapeHtml(rec["Notes (CN)"]);
+        const plannedQty = escapeHtml(rec["Planned Materials"]);
+        const sourceFile = escapeHtml(rec["Source File"]);
+
+        if (rec.isProtocol) {
+          return `
+            <article class="card glass-panel">
+              <div>
+                <div class="card-header">
+                  <div>
+                    <h2 class="supplier-title">${title}</h2>
+                    ${subtitle ? `<div class="supplier-subtitle">${subtitle}</div>` : ""}
+                    <div class="badges">
+                      ${type ? `<span class="badge badge-type">${type}</span>` : ""}
+                      <span class="badge">${category}</span>
+                      ${product ? `<span class="badge badge-location">Product: ${product}</span>` : ""}
+                    </div>
+                  </div>
+                  ${keyEntries ? `<span class="badge badge-priority">${keyEntries}</span>` : ""}
+                </div>
+
+                ${testMethod ? `
+                  <div class="detail-block">
+                    <div class="detail-label">Test Method / Instrument</div>
+                    <div class="detail-value">${testMethod}</div>
+                  </div>
+                ` : ""}
+
+                <div class="metrics-grid">
+                  <div>
+                    <div class="detail-label">CN/HK Est. RMB</div>
+                    <div class="detail-value">${estRmb || "—"}</div>
+                  </div>
+                  <div>
+                    <div class="detail-label">Est. Budget (USD Mid)</div>
+                    <div class="detail-value">${estUsd || "—"}</div>
+                  </div>
+                  <div>
+                    <div class="detail-label">Standard Lead Time</div>
+                    <div class="detail-value">${stdLead || "—"}</div>
+                  </div>
+                  <div>
+                    <div class="detail-label">Express Lead Time</div>
+                    <div class="detail-value">${expLead || "—"}</div>
+                  </div>
+                  <div>
+                    <div class="detail-label">Composite Testing</div>
+                    <div class="detail-value">${composite || "—"}</div>
+                  </div>
+                  <div>
+                    <div class="detail-label">Planned Materials / Colors</div>
+                    <div class="detail-value">${plannedQty || "—"}</div>
+                  </div>
+                </div>
+
+                ${notesEn ? `
+                  <div class="detail-block">
+                    <div class="detail-label">Practical Notes &amp; Cost Optimization (EN)</div>
+                    <div class="detail-value">${notesEn}</div>
+                  </div>
+                ` : ""}
+
+                ${notesCn ? `
+                  <div class="detail-block">
+                    <div class="detail-label">Practical Notes &amp; Cost Optimization (CN)</div>
+                    <div class="detail-value">${notesCn}</div>
+                  </div>
+                ` : ""}
+              </div>
+
+              <div class="card-footer">
+                <span>${sourceFile ? `Source: ${sourceFile}` : "Testing Protocol"}</span>
+                <span>AES-GCM Encrypted</span>
+              </div>
+            </article>
           `;
-          return '';
         }
 
-        const t = calculateTotalCost(records);
-        const pills = [];
-        const plainSummary = [];
-
-        if (t.hasUsd) {
-          const rangeText = Math.abs(t.usdMax - t.usdMin) > 0.01
-            ? `${formatMoney(t.usdMin, '$')} – ${formatMoney(t.usdMax, '$')}`
-            : formatMoney(t.usdMid, '$');
-          pills.push(`
-            <div class="px-3 py-1.5 rounded-lg bg-teal-500/10 border border-teal-500/35 text-teal-200 flex items-center gap-2">
-              <span class="text-[11px] uppercase tracking-wider text-teal-400 font-semibold">Total USD:</span>
-              <span class="font-bold text-white">${rangeText}</span>
-              <span class="text-[10px] text-teal-300/80">(Mid: ${formatMoney(t.usdMid, '$')})</span>
-            </div>
-          `);
-          plainSummary.push(`Total USD: ${rangeText} (Mid: ${formatMoney(t.usdMid, '$')})`);
-        }
-
-        if (t.rmbGeneralCount > 0) {
-          const gText = Math.abs(t.rmbGeneralMax - t.rmbGeneral) > 0.01
-            ? `${formatMoney(t.rmbGeneral, '¥')} – ${formatMoney(t.rmbGeneralMax, '¥')}`
-            : formatMoney(t.rmbGeneral, '¥');
-          pills.push(`
-            <div class="px-3 py-1.5 rounded-lg bg-sky-500/10 border border-sky-500/35 text-sky-200 flex items-center gap-2">
-              <span class="text-[11px] uppercase tracking-wider text-sky-400 font-semibold">Total RMB:</span>
-              <span class="font-bold text-white">${gText}</span>
-            </div>
-          `);
-          plainSummary.push(`Total RMB: ${gText}`);
-        }
-
-        if (t.rmbDomesticCount > 0) {
-          const domText = Math.abs(t.rmbDomesticMax - t.rmbDomestic) > 0.01
-            ? `${formatMoney(t.rmbDomestic, '¥')} – ${formatMoney(t.rmbDomesticMax, '¥')}`
-            : formatMoney(t.rmbDomestic, '¥');
-          pills.push(`
-            <div class="px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/35 text-amber-200 flex items-center gap-2">
-              <span class="text-[11px] uppercase tracking-wider text-amber-400 font-semibold">民用 Domestic RMB:</span>
-              <span class="font-bold text-white">${domText}</span>
-              ${t.rmbDomesticMulti ? `<span class="text-[10px] text-amber-300/80">(min tier)</span>` : ''}
-            </div>
-          `);
-          plainSummary.push(`Domestic RMB: ${domText}${t.rmbDomesticMulti ? ' (min tier)' : ''}`);
-        }
-
-        if (t.rmbCommercialCount > 0) {
-          const comText = Math.abs(t.rmbCommercialMax - t.rmbCommercial) > 0.01
-            ? `${formatMoney(t.rmbCommercial, '¥')} – ${formatMoney(t.rmbCommercialMax, '¥')}`
-            : formatMoney(t.rmbCommercial, '¥');
-          pills.push(`
-            <div class="px-3 py-1.5 rounded-lg bg-indigo-500/10 border border-indigo-500/35 text-indigo-200 flex items-center gap-2">
-              <span class="text-[11px] uppercase tracking-wider text-indigo-400 font-semibold">商用 Commercial RMB:</span>
-              <span class="font-bold text-white">${comText}</span>
-              ${t.rmbCommercialMulti ? `<span class="text-[10px] text-indigo-300/80">(min tier)</span>` : ''}
-            </div>
-          `);
-          plainSummary.push(`Commercial RMB: ${comText}${t.rmbCommercialMulti ? ' (min tier)' : ''}`);
-        }
-
-        pills.push(`
-          <div class="px-3 py-1.5 rounded-lg bg-[#0b1426] border border-[#1e2d46] text-[#94a3b8]">
-            <span class="text-slate-200 font-semibold">${t.quotedCount}</span> quoted &bull;
-            <span class="text-slate-200 font-semibold">${t.tbdCount}</span> TBD/N/A
-          </div>
-        `);
-        plainSummary.push(`${t.quotedCount} quoted, ${t.tbdCount} TBD/N/A`);
-
-        els.totalCostMetrics.innerHTML = pills.join('');
-        return plainSummary.join(' | ');
-      }
-
-      // =========================================================================
-      // MULTI-SELECT FILTER PILL BUTTONS
-      // =========================================================================
-      function renderFilterPills() {
-        const typeCounts = new Map();
-        const catCounts = new Map();
-
-        state.records.forEach((r) => {
-          typeCounts.set(r.type, (typeCounts.get(r.type) || 0) + 1);
-          catCounts.set(r.category, (catCounts.get(r.category) || 0) + 1);
-        });
-
-        // Clean up any stale selections that no longer exist
-        for (const t of Array.from(state.selectedTypes)) {
-          if (!typeCounts.has(t)) state.selectedTypes.delete(t);
-        }
-        for (const c of Array.from(state.selectedCats)) {
-          if (!catCounts.has(c)) state.selectedCats.delete(c);
-        }
-
-        const sortedTypes = Array.from(typeCounts.keys()).sort((a, b) => a.localeCompare(b));
-        if (sortedTypes.length === 0) {
-          els.typeFilterPills.innerHTML = `<span class="text-xs text-slate-500">No types loaded</span>`;
-          els.typeSelectedCount.classList.add('hidden');
-        } else {
-          const allActive = state.selectedTypes.size === 0;
-          const allBtn = `
-            <button
-              type="button"
-              data-filter-type="__ALL__"
-              class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-                allActive
-                  ? 'bg-teal-500/20 border-teal-400 text-teal-200'
-                  : 'bg-[#0b1426] border-[#1e2d46] text-[#94a3b8] hover:text-slate-200 hover:border-[#33476b]'
-              }"
-            >
-              All (${state.records.length})
-            </button>
-          `;
-          const pills = sortedTypes.map((t) => {
-            const active = state.selectedTypes.has(t);
-            return `
-              <button
-                type="button"
-                data-filter-type="${escapeHtml(t)}"
-                class="px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-teal-500/25 border-teal-400 text-white shadow-sm shadow-teal-500/20'
-                    : 'bg-[#0b1426] border-[#1e2d46] text-slate-300 hover:text-white hover:border-[#33476b]'
-                }"
-              >
-                ${escapeHtml(t)} <span class="${active ? 'text-teal-200' : 'text-slate-400'}">(${typeCounts.get(t)})</span>
-              </button>
-            `;
-          });
-          els.typeFilterPills.innerHTML = allBtn + pills.join('');
-
-          if (state.selectedTypes.size > 0) {
-            els.typeSelectedCount.textContent = `${state.selectedTypes.size} selected`;
-            els.typeSelectedCount.classList.remove('hidden');
-          } else {
-            els.typeSelectedCount.classList.add('hidden');
-          }
-        }
-
-        const sortedCats = Array.from(catCounts.keys()).sort((a, b) => a.localeCompare(b));
-        if (sortedCats.length === 0) {
-          els.categoryFilterPills.innerHTML = `<span class="text-xs text-slate-500">No categories loaded</span>`;
-          els.categorySelectedCount.classList.add('hidden');
-        } else {
-          const allActive = state.selectedCats.size === 0;
-          const allBtn = `
-            <button
-              type="button"
-              data-filter-cat="__ALL__"
-              class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-                allActive
-                  ? 'bg-indigo-500/20 border-indigo-400 text-indigo-200'
-                  : 'bg-[#0b1426] border-[#1e2d46] text-[#94a3b8] hover:text-slate-200 hover:border-[#33476b]'
-              }"
-            >
-              All (${state.records.length})
-            </button>
-          `;
-          const pills = sortedCats.map((c) => {
-            const active = state.selectedCats.has(c);
-            return `
-              <button
-                type="button"
-                data-filter-cat="${escapeHtml(c)}"
-                class="px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-indigo-500/25 border-indigo-400 text-white shadow-sm shadow-indigo-500/20'
-                    : 'bg-[#0b1426] border-[#1e2d46] text-slate-300 hover:text-white hover:border-[#33476b]'
-                }"
-              >
-                ${escapeHtml(c)} <span class="${active ? 'text-indigo-200' : 'text-slate-400'}">(${catCounts.get(c)})</span>
-              </button>
-            `;
-          });
-          els.categoryFilterPills.innerHTML = allBtn + pills.join('');
-
-          if (state.selectedCats.size > 0) {
-            els.categorySelectedCount.textContent = `${state.selectedCats.size} selected`;
-            els.categorySelectedCount.classList.remove('hidden');
-          } else {
-            els.categorySelectedCount.classList.add('hidden');
-          }
-        }
-      }
-
-      function updateShowAllButton() {
-        const count = state.records.length;
-        if (count === 0) {
-          els.showAllBtn.disabled = true;
-          els.showAllBtnLabel.textContent = 'Show All Tests (Cards)';
-          return;
-        }
-        els.showAllBtn.disabled = false;
-        if (state.showAll) {
-          els.showAllBtnLabel.textContent = `Showing All (${count}) • Hide`;
-          els.showAllBtn.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-sky-400 bg-sky-500/30 hover:bg-sky-500/40 text-white transition-colors cursor-pointer';
-        } else {
-          els.showAllBtnLabel.textContent = `Show All Tests (${count} Cards)`;
-          els.showAllBtn.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-sky-500/50 bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 transition-colors cursor-pointer';
-        }
-      }
-
-      function updateStatusBanner() {
-        if (state.records.length === 0) {
-          els.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500 glow-dot-idle shrink-0';
-          els.statusText.textContent = 'No file loaded • Load a CSV or JSON file to begin';
-          els.statusText.className = 'text-xs sm:text-sm font-medium text-slate-300 truncate';
-        } else {
-          const fileLabel = state.loadedFiles.length > 1
-            ? `${state.loadedFiles.length} files (${state.loadedFiles.join(', ')})`
-            : `"${state.lastFileName}"`;
-          els.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-[#2dd4bf] glow-dot shrink-0';
-          els.statusText.textContent = `Stored ${fileLabel} • ${state.records.length} records (${state.lastImportMode}) • ${state.lastLoadedAt}`;
-          els.statusText.className = 'text-xs sm:text-sm font-semibold text-[#5eead4] truncate';
-        }
-      }
-
-      function updateExportButtons(hasDisplayed) {
-        els.exportExcelBtn.disabled = !hasDisplayed;
-        els.exportPdfBtn.disabled = !hasDisplayed;
-      }
-
-      // =========================================================================
-      // RESULTS RENDERING (All-fields Card View & Compact Table View)
-      // =========================================================================
-      function renderResults() {
-        const searchTerm = els.searchInput.value.trim().toLowerCase();
-        const catKeyword = els.categoryKeywordInput.value.trim().toLowerCase();
-        const hasTypeFilter = state.selectedTypes.size > 0;
-        const hasCatFilter = state.selectedCats.size > 0;
-        const total = state.records.length;
-
-        const isFilterActive = Boolean(searchTerm || hasTypeFilter || hasCatFilter || catKeyword);
-
-        if (total === 0) {
-          state.lastFiltered = [];
-          els.noDataLoadedState.classList.remove('hidden');
-          els.emptyHiddenState.classList.add('hidden');
-          els.noMatchesState.classList.add('hidden');
-          els.cardsContainer.classList.add('hidden');
-          els.tableContainer.classList.add('hidden');
-          els.displayCountText.textContent = '0 of 0 tests displayed (hidden until search)';
-          renderTotalCostStrip([], false);
-          updateExportButtons(false);
-          return;
-        }
-
-        els.noDataLoadedState.classList.add('hidden');
-
-        if (!isFilterActive && !state.showAll) {
-          state.lastFiltered = [];
-          els.emptyHiddenState.classList.remove('hidden');
-          els.noMatchesState.classList.add('hidden');
-          els.cardsContainer.classList.add('hidden');
-          els.tableContainer.classList.add('hidden');
-          els.displayCountText.textContent = `0 of ${total} tests displayed (hidden until search)`;
-          renderTotalCostStrip([], false);
-          updateExportButtons(false);
-          return;
-        }
-
-        // OR logic within Types, OR logic within Categories, AND across groups
-        const filtered = state.records.filter((r) => {
-          if (hasTypeFilter && !state.selectedTypes.has(r.type)) return false;
-          if (hasCatFilter && !state.selectedCats.has(r.category)) return false;
-          if (catKeyword && !r._categorySearchText.includes(catKeyword)) return false;
-          if (searchTerm && !r._searchText.includes(searchTerm)) return false;
-          return true;
-        });
-
-        state.lastFiltered = filtered;
-        els.emptyHiddenState.classList.add('hidden');
-        els.displayCountText.textContent = `${filtered.length} of ${total} tests displayed${state.showAll && !isFilterActive ? ' (showing all)' : ''}`;
-
-        const plainCostSummary = renderTotalCostStrip(filtered, true);
-        updateExportButtons(filtered.length > 0);
-
-        // Keep print header updated with all selected Types & Categories
-        els.printMetaLine.textContent = `Files: ${state.loadedFiles.join(', ')} • ${filtered.length} of ${total} records displayed`;
-        els.printDateLine.textContent = `Generated: ${formatTimestamp(new Date())}`;
-        const activeFilters = [];
-        if (searchTerm) activeFilters.push(`Keyword: "${els.searchInput.value.trim()}"`);
-        if (hasTypeFilter) activeFilters.push(`Types: ${Array.from(state.selectedTypes).join(', ')}`);
-        if (hasCatFilter) activeFilters.push(`Categories: ${Array.from(state.selectedCats).join(', ')}`);
-        if (catKeyword) activeFilters.push(`Cat. Keyword: "${els.categoryKeywordInput.value.trim()}"`);
-        els.printFilterLine.textContent = activeFilters.length ? `Filters: ${activeFilters.join(' | ')}` : 'Filters: None (All Tests)';
-        els.printCostSummary.textContent = plainCostSummary ? `Total Cost Summary — ${plainCostSummary}` : '';
-
-        if (filtered.length === 0) {
-          els.noMatchesState.classList.remove('hidden');
-          els.cardsContainer.classList.add('hidden');
-          els.tableContainer.classList.add('hidden');
-          return;
-        }
-
-        els.noMatchesState.classList.add('hidden');
-
-        if (state.viewMode === 'cards') {
-          els.tableContainer.classList.add('hidden');
-          els.cardsContainer.classList.remove('hidden');
-          els.cardsContainer.innerHTML = filtered.map(renderFullCard).join('');
-        } else {
-          els.cardsContainer.classList.add('hidden');
-          els.tableContainer.classList.remove('hidden');
-          els.tableBody.innerHTML = filtered.map(renderTableRow).join('');
-        }
-      }
-
-      function getTypeBadgeClass(type) {
-        const t = String(type || '').toLowerCase();
-        if (t.includes('mech')) return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
-        if (t.includes('chem')) return 'bg-teal-500/15 text-teal-300 border-teal-500/30';
-        return 'bg-slate-600/30 text-slate-300 border-slate-500/40';
-      }
-
-      // Full-Information Card View: displays EVERY non-empty column (excluding supplier columns unless toggled on)
-      function renderFullCard(r) {
-        const typeCls = getTypeBadgeClass(r.type);
-        const nonEmptyEntries = Object.entries(r.rawObj).filter(([k, v]) => {
-          if (String(v || '').trim() === '') return false;
-          if (!state.showSuppliers && isSupplierColumn(k)) return false;
-          return true;
-        });
-
-        const kvGridHtml = nonEmptyEntries.map(([key, val]) => `
-          <div class="print-kv-box bg-[#0b1426] border border-[#1d2b45] rounded-lg p-2.5">
-            <div class="print-muted text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1 break-words">
-              ${escapeHtml(key)}
-            </div>
-            <div class="print-strong text-xs text-slate-100 whitespace-pre-line break-words leading-relaxed">
-              ${escapeHtml(val)}
-            </div>
-          </div>
-        `).join('');
-
+        // Legacy supplier card rendering
+        const rawUrl = rec["Website"];
+        const validUrl = formatUrl(rawUrl);
         return `
-          <article class="card-surface rounded-xl p-4 sm:p-5 flex flex-col gap-3.5 hover:border-[#33476b] transition-colors animate-fade-in">
-            <div class="border-b border-[#1e2d46] pb-3 space-y-2">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-[11px] font-semibold px-2 py-0.5 rounded border ${typeCls}">${escapeHtml(r.type)}</span>
-                <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">${escapeHtml(r.category)}</span>
-                <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-[#0b1426] border border-[#1e2d46] text-slate-400">${escapeHtml(r.sourceFile)}</span>
+          <article class="card glass-panel">
+            <div>
+              <div class="card-header">
+                <div>
+                  <h2 class="supplier-title">${title}</h2>
+                  <div class="badges">
+                    <span class="badge">${category}</span>
+                    ${type ? `<span class="badge badge-type">${type}</span>` : ""}
+                    ${rec["Location"] ? `<span class="badge badge-location">${escapeHtml(rec["Location"])}</span>` : ""}
+                  </div>
+                </div>
+                ${rec["Priority"] ? `<span class="badge badge-priority">${escapeHtml(rec["Priority"])}</span>` : ""}
               </div>
-
-              <h3 class="print-strong text-sm sm:text-base font-bold text-white leading-snug">
-                ${escapeHtml(r.title)}
-              </h3>
-              ${r.subtitle ? `<p class="print-muted text-xs text-[#94a3b8]">${escapeHtml(r.subtitle)}</p>` : ''}
-
-              <div class="flex flex-wrap items-center gap-2 pt-1">
-                <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md bg-teal-500/10 border border-teal-500/30 text-teal-200">
-                  <span class="text-teal-400 uppercase text-[10px]">Cost:</span>
-                  <span>${escapeHtml(r.costSummary)}</span>
-                </span>
-                ${r.leadTimeStd ? `
-                  <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md bg-sky-500/10 border border-sky-500/30 text-sky-200">
-                    <span class="text-sky-400 uppercase text-[10px]">Lead Time:</span>
-                    <span>${escapeHtml(r.leadTimeStd)}</span>
-                  </span>
-                ` : ''}
-                ${r.leadTimeExp ? `
-                  <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-200">
-                    <span class="text-amber-400 uppercase text-[10px]">Express:</span>
-                    <span>${escapeHtml(r.leadTimeExp)}</span>
-                  </span>
-                ` : ''}
+              ${product ? `<div class="detail-block"><div class="detail-label">Products / Specs</div><div class="detail-value">${product}</div></div>` : ""}
+              ${rec["Status"] ? `<div class="detail-block"><div class="detail-label">Status / Pricing Notes</div><div class="detail-value">${escapeHtml(rec["Status"])}</div></div>` : ""}
+              <div class="contact-box">
+                <div class="detail-label">Contact Information</div>
+                <div class="detail-value">${escapeHtml(rec["Contact"] || "No contact details listed")}</div>
               </div>
             </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              ${kvGridHtml}
+            <div class="card-footer">
+              ${validUrl
+                ? `<a class="website-link" href="${escapeHtml(validUrl)}" target="_blank" rel="noopener noreferrer">&#127760; ${escapeHtml(rawUrl)}</a>`
+                : `<span class="no-website">No website provided</span>`}
             </div>
           </article>
         `;
-      }
+      })
+      .join("");
+  }
 
-      function renderTableRow(r) {
-        const typeCls = getTypeBadgeClass(r.type);
-        return `
-          <tr class="hover:bg-[#172440] transition-colors">
-            <td class="px-4 py-3 whitespace-nowrap">
-              <span class="text-[11px] font-semibold px-2 py-0.5 rounded border ${typeCls}">${escapeHtml(r.type)}</span>
-            </td>
-            <td class="px-4 py-3 whitespace-nowrap">
-              <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">${escapeHtml(r.category)}</span>
-            </td>
-            <td class="px-4 py-3">
-              <div class="font-semibold text-white">${escapeHtml(r.title)}</div>
-              ${r.subtitle ? `<div class="text-[11px] text-[#94a3b8] mt-0.5">${escapeHtml(r.subtitle)}</div>` : ''}
-            </td>
-            <td class="px-4 py-3 text-sky-200">${r.method ? escapeHtml(r.method) : '—'}</td>
-            <td class="px-4 py-3 text-teal-300 font-medium whitespace-nowrap">${escapeHtml(r.costSummary)}</td>
-            <td class="px-4 py-3 text-slate-200 whitespace-nowrap">${r.leadTimeStd ? escapeHtml(r.leadTimeStd) : '—'}</td>
-            <td class="px-4 py-3 text-slate-400 text-xs whitespace-nowrap">${escapeHtml(r.sourceFile)}</td>
-          </tr>
-        `;
-      }
+  function parseCSV(rawText) {
+    // Strip UTF-8 BOM so first column header ("Type") parses cleanly
+    const text = String(rawText || "").replace(/^\uFEFF/, "");
+    const rows = [];
+    let row = [];
+    let field = "";
+    let inQuotes = false;
 
-      // =========================================================================
-      // EXPORT EXCEL (.xlsx via SheetJS with CSV fallback)
-      // =========================================================================
-      function exportToExcel() {
-        const rows = state.lastFiltered;
-        if (!rows || rows.length === 0) {
-          showToast('No displayed results to export.', 'info');
-          return;
+    for (let i = 0; i < text.length; i++) {
+      const char = text[i];
+      const next = text[i + 1];
+
+      if (inQuotes) {
+        if (char === '"' && next === '"') {
+          field += '"';
+          i++;
+        } else if (char === '"') {
+          inQuotes = false;
+        } else {
+          field += char;
         }
+      } else {
+        if (char === '"') {
+          inQuotes = true;
+        } else if (char === ",") {
+          row.push(field);
+          field = "";
+        } else if (char === "\r" && next === "\n") {
+          row.push(field);
+          rows.push(row);
+          row = [];
+          field = "";
+          i++;
+        } else if (char === "\n" || char === "\r") {
+          row.push(field);
+          rows.push(row);
+          row = [];
+          field = "";
+        } else {
+          field += char;
+        }
+      }
+    }
+    if (field.length > 0 || row.length > 0) {
+      row.push(field);
+      rows.push(row);
+    }
 
-        const headerSet = new Set(['Type', 'Category', 'Source File']);
-        rows.forEach((r) => {
-          Object.keys(r.rawObj).forEach((k) => {
-            if (!state.showSuppliers && isSupplierColumn(k)) return;
-            headerSet.add(k);
-          });
-        });
-        const headers = Array.from(headerSet);
+    if (rows.length < 2) return [];
+    const headers = rows[0].map(h => h.replace(/^\uFEFF/, "").trim());
+    const records = [];
 
-        const exportRows = rows.map((r) => {
-          const obj = {};
-          headers.forEach((h) => {
-            if (h === 'Type') obj[h] = r.type;
-            else if (h === 'Category') obj[h] = r.category;
-            else if (h === 'Source File') obj[h] = r.sourceFile;
-            else obj[h] = r.rawObj[h] || '';
-          });
-          return obj;
-        });
+    for (let r = 1; r < rows.length; r++) {
+      const values = rows[r];
+      if (!values || values.every(v => !v || !v.trim())) continue;
+      const obj = {};
+      headers.forEach((h, idx) => {
+        if (h) obj[h] = values[idx] !== undefined ? values[idx] : "";
+      });
+      records.push(obj);
+    }
+    return records;
+  }
 
-        const t = calculateTotalCost(rows);
-        const summaryParts = [];
-        if (t.hasUsd) summaryParts.push(`Total USD Mid: $${t.usdMid.toFixed(2)} (Min: $${t.usdMin.toFixed(2)} / Max: $${t.usdMax.toFixed(2)})`);
-        if (t.rmbGeneralCount > 0) summaryParts.push(`Total RMB: ¥${t.rmbGeneral.toFixed(2)}`);
-        if (t.rmbDomesticCount > 0) summaryParts.push(`Domestic RMB: ¥${t.rmbDomestic.toFixed(2)}`);
-        if (t.rmbCommercialCount > 0) summaryParts.push(`Commercial RMB: ¥${t.rmbCommercial.toFixed(2)}`);
+  function extractRecordsFromJSON(parsed) {
+    if (Array.isArray(parsed)) return parsed;
+    if (parsed && typeof parsed === "object") {
+      const rawList = [];
+      for (const [, rows] of Object.entries(parsed)) {
+        if (Array.isArray(rows)) rawList.push(...rows);
+      }
+      return rawList;
+    }
+    return [];
+  }
 
-        const summaryRow = {};
-        headers.forEach((h, idx) => {
-          if (idx === 0) summaryRow[h] = 'TOTAL COST SUMMARY';
-          else if (idx === 1) summaryRow[h] = `${rows.length} tests (${t.quotedCount} quoted, ${t.tbdCount} TBD)`;
-          else if (idx === 2) summaryRow[h] = summaryParts.join(' | ');
-          else summaryRow[h] = '';
-        });
-        exportRows.push(summaryRow);
+  async function applyImportedRecords(rawRecords, filename) {
+    const normalized = rawRecords
+      .map(normalizeRecord)
+      .filter(r => r["Substance (EN)"] || r["Category"] || r["Type"] || r["Product"]);
 
-        const dateSlug = new Date().toISOString().slice(0, 10);
+    if (normalized.length === 0) {
+      showToast("No valid records found in uploaded file.");
+      return;
+    }
 
-        if (typeof XLSX !== 'undefined' && XLSX.utils) {
-          try {
-            const ws = XLSX.utils.json_to_sheet(exportRows, { header: headers });
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Test Results');
-            XLSX.writeFile(wb, `Test_Database_V4_${dateSlug}.xlsx`);
-            showToast(`Exported ${rows.length} records to Excel (.xlsx).`, 'success');
-            return;
-          } catch (err) {
-            console.warn('SheetJS export failed, falling back to CSV:', err);
+    const mode = importModeSelect.value;
+    if (mode === "replace") {
+      database = normalized;
+    } else {
+      const dbMap = new Map();
+      database.forEach(item => dbMap.set(item.recordKey || JSON.stringify(item), { ...item }));
+      normalized.forEach(rec => {
+        const key = rec.recordKey || JSON.stringify(rec);
+        if (dbMap.has(key)) {
+          const existing = dbMap.get(key);
+          for (const field of Object.keys(rec)) {
+            if (rec[field]) existing[field] = rec[field];
           }
-        }
-
-        const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-        const csvLines = [
-          headers.map(csvEscape).join(','),
-          ...exportRows.map((row) => headers.map((h) => csvEscape(row[h])).join(','))
-        ];
-        const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `Test_Database_V4_${dateSlug}.csv`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-        showToast(`Exported ${rows.length} records to CSV (Excel fallback).`, 'info');
-      }
-
-      // =========================================================================
-      // EXPORT PDF
-      // =========================================================================
-      function exportToPdf() {
-        if (!state.lastFiltered || state.lastFiltered.length === 0) {
-          showToast('No displayed results to export.', 'info');
-          return;
-        }
-        window.print();
-      }
-
-      // =========================================================================
-      // RAW DATA MODAL
-      // =========================================================================
-      function openRawDataModal() {
-        if (!state.rawFileText && state.rawRows.length === 0) return;
-        els.rawFileMetaBadge.textContent = `${state.lastFileName} • ${state.rawRows.length} rows`;
-
-        els.rawTableHead.innerHTML = `
-          <tr>
-            <th class="px-3 py-2.5 font-semibold text-slate-400 whitespace-nowrap border-r border-[#1e2d46]">#</th>
-            ${state.rawHeaders.map((h) => `<th class="px-3 py-2.5 font-semibold whitespace-nowrap border-r border-[#1e2d46] last:border-r-0">${escapeHtml(h)}</th>`).join('')}
-          </tr>
-        `;
-
-        els.rawTableBody.innerHTML = state.rawRows.map((row, idx) => `
-          <tr class="hover:bg-[#111c2f]">
-            <td class="px-3 py-2 text-slate-500 border-r border-[#1d2b45] whitespace-nowrap">${idx + 1}</td>
-            ${state.rawHeaders.map((_, cIdx) => `<td class="px-3 py-2 border-r border-[#1d2b45] last:border-r-0 whitespace-pre-wrap max-w-[320px]">${escapeHtml(row[cIdx] !== undefined ? row[cIdx] : '')}</td>`).join('')}
-          </tr>
-        `).join('');
-
-        els.rawTextPre.textContent = state.rawFileText;
-        els.rawTextStats.textContent = `${state.rawFileText.length.toLocaleString()} characters • ${state.rawFileText.split(/\r?\n/).length.toLocaleString()} lines`;
-        els.rawDataModal.classList.remove('hidden');
-      }
-
-      function closeRawDataModal() {
-        els.rawDataModal.classList.add('hidden');
-      }
-
-      function switchRawTab(tab) {
-        state.rawTab = tab;
-        if (tab === 'table') {
-          els.rawTableTab.classList.remove('hidden');
-          els.rawTextTab.classList.add('hidden');
-          els.rawTabTableBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold bg-[#1e2d4a] text-[#2dd4bf] cursor-pointer';
-          els.rawTabTextBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold text-[#94a3b8] hover:text-slate-200 cursor-pointer';
         } else {
-          els.rawTableTab.classList.add('hidden');
-          els.rawTextTab.classList.remove('hidden');
-          els.rawTabTextBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold bg-[#1e2d4a] text-[#2dd4bf] cursor-pointer';
-          els.rawTabTableBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold text-[#94a3b8] hover:text-slate-200 cursor-pointer';
+          dbMap.set(key, rec);
         }
-      }
+      });
+      database = Array.from(dbMap.values());
+    }
 
-      function switchViewMode(mode) {
-        state.viewMode = mode;
-        if (mode === 'cards') {
-          els.cardViewBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold bg-[#1e2d4a] text-[#2dd4bf] transition-colors cursor-pointer';
-          els.tableViewBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold text-[#94a3b8] hover:text-slate-200 transition-colors cursor-pointer';
+    const timestamp = new Date().toLocaleString();
+    await saveEncryptedDatabase(
+      `Loaded from "${filename}" (${mode.toUpperCase()}) • ${database.length} Records • AES-GCM Encrypted • ${timestamp}`
+    );
+    selectedCategories.clear();
+    selectedTypes.clear();
+    renderFilterChips();
+    renderRecords();
+    showToast(`Encrypted & saved ${database.length} records from ${filename}`);
+  }
+
+  // ---- Event Listeners ----
+  searchNameInput.addEventListener("input", renderRecords);
+  categorySearchInput.addEventListener("input", renderRecords);
+
+  clearFiltersBtn.addEventListener("click", () => {
+    searchNameInput.value = "";
+    categorySearchInput.value = "";
+    selectedCategories.clear();
+    selectedTypes.clear();
+    renderFilterChips();
+    renderRecords();
+  });
+
+  fileInput.addEventListener("change", e => {
+    if (!isUnlocked) {
+      openModal("unlock");
+      fileInput.value = "";
+      return;
+    }
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async evt => {
+      const content = evt.target.result;
+      try {
+        if (file.name.toLowerCase().endsWith(".json")) {
+          const parsed = JSON.parse(content);
+          const records = extractRecordsFromJSON(parsed);
+          await applyImportedRecords(records, file.name);
         } else {
-          els.tableViewBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold bg-[#1e2d4a] text-[#2dd4bf] transition-colors cursor-pointer';
-          els.cardViewBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold text-[#94a3b8] hover:text-slate-200 transition-colors cursor-pointer';
+          const records = parseCSV(content);
+          await applyImportedRecords(records, file.name);
         }
-        renderResults();
+      } catch (err) {
+        console.error(err);
+        showToast("Failed to parse file. Please check CSV/JSON formatting.");
       }
+      fileInput.value = "";
+    };
+    reader.readAsText(file, "UTF-8");
+  });
 
-      // =========================================================================
-      // ACTIONS
-      // =========================================================================
-      function clearFilters() {
-        els.searchInput.value = '';
-        els.categoryKeywordInput.value = '';
-        state.selectedTypes.clear();
-        state.selectedCats.clear();
-        renderFilterPills();
-        renderResults();
-      }
+  exportJsonBtn.addEventListener("click", () => {
+    if (!isUnlocked) {
+      openModal("unlock");
+      return;
+    }
+    if (database.length === 0) {
+      showToast("No records in local database to export.");
+      return;
+    }
+    const blob = new Blob([JSON.stringify(database, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `ac_test_database_v3_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Exported current V3 database to JSON.");
+  });
 
-      function toggleShowAll() {
-        if (state.records.length === 0) return;
-        state.showAll = !state.showAll;
-        if (state.showAll) switchViewMode('cards');
-        updateShowAllButton();
-        renderResults();
-      }
+  resetDbBtn.addEventListener("click", () => {
+    if (!isUnlocked) {
+      openModal("unlock");
+      return;
+    }
+    if (database.length === 0) {
+      showToast("Local database is already empty (0 records).");
+      return;
+    }
+    openModal("clear");
+  });
 
-      async function resetAllData() {
-        state.records = [];
-        state.loadedFiles = [];
-        state.rawHeaders = [];
-        state.rawRows = [];
-        state.rawFileText = '';
-        state.lastFileName = '';
-        state.lastImportMode = '';
-        state.lastLoadedAt = '';
-        state.showAll = false;
-        state.lastFiltered = [];
-        state.selectedTypes.clear();
-        state.selectedCats.clear();
+  function exportSearchedToExcel() {
+    if (!isUnlocked) {
+      openModal("unlock");
+      return;
+    }
+    if (currentFiltered.length === 0) {
+      showToast("No records available to export.");
+      return;
+    }
 
-        await clearPersistedState();
+    const headers = [
+      "Type",
+      "Category",
+      "Source File",
+      "Substance / Restriction (EN)",
+      "Substance / Restriction (CN)",
+      "Product",
+      "Key Entries",
+      "Test Method / Instrument",
+      "CN/HK Est. RMB",
+      "Standard Lead Time",
+      "Express Lead Time",
+      "Composite Testing Eligible?",
+      "Practical Notes (EN)",
+      "Practical Notes (CN)",
+      "Planned Materials / Colors",
+      "Est. Total Budget (USD Mid)"
+    ];
 
-        els.viewRawBtn.disabled = true;
-        els.rawTableHead.innerHTML = '';
-        els.rawTableBody.innerHTML = '';
-        els.rawTextPre.textContent = '';
-        els.storagePillText.textContent = 'Local Independent Storage';
+    const rows = currentFiltered.map(r => [
+      r["Type"] || "",
+      r["Category"] || "",
+      r["Source File"] || "",
+      r["Substance (EN)"] || "",
+      r["Substance (CN)"] || "",
+      r["Product"] || "",
+      r["Key Entries"] || "",
+      r["Test Method"] || "",
+      r["CN/HK Est. RMB"] || "",
+      r["Standard Lead Time"] || "",
+      r["Express Lead Time"] || "",
+      r["Composite Testing"] || "",
+      r["Notes (EN)"] || "",
+      r["Notes (CN)"] || "",
+      r["Planned Materials"] || "",
+      r["Est. Budget (USD)"] || ""
+    ]);
 
-        updateShowAllButton();
-        renderFilterPills();
-        clearFilters();
-        updateStatusBanner();
-        showToast('All stored and raw data cleared.', 'info');
-      }
+    const dateStr = new Date().toISOString().slice(0, 10);
 
-      // =========================================================================
-      // EVENT LISTENERS
-      // =========================================================================
-      els.loadFileBtn.addEventListener('click', () => els.fileInput.click());
-      els.fileInput.addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (file) handleFileSelected(file);
+    if (typeof XLSX !== "undefined") {
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Test Records");
+      XLSX.writeFile(wb, `ac_test_database_v3_${dateStr}.xlsx`);
+      showToast(`Exported ${currentFiltered.length} rows to Excel (.xlsx).`);
+    } else {
+      const escapeCsv = val => `"${String(val).replace(/"/g, '""')}"`;
+      const csvLines = [
+        headers.map(escapeCsv).join(","),
+        ...rows.map(r => r.map(escapeCsv).join(","))
+      ];
+      const blob = new Blob(["\uFEFF" + csvLines.join("\r\n")], {
+        type: "text/csv;charset=utf-8;"
       });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `ac_test_database_v3_${dateStr}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${currentFiltered.length} rows to CSV (Excel compatible).`);
+    }
+  }
 
-      els.showAllBtn.addEventListener('click', toggleShowAll);
-      els.viewRawBtn.addEventListener('click', openRawDataModal);
-      els.exportExcelBtn.addEventListener('click', exportToExcel);
-      els.exportPdfBtn.addEventListener('click', exportToPdf);
-      els.closeRawModalBtn.addEventListener('click', closeRawDataModal);
-      els.rawDataModal.addEventListener('click', (e) => {
-        if (e.target === els.rawDataModal) closeRawDataModal();
-      });
+  function exportSearchedToPDF() {
+    if (!isUnlocked) {
+      openModal("unlock");
+      return;
+    }
+    if (currentFiltered.length === 0) {
+      showToast("No records available to export.");
+      return;
+    }
 
-      els.rawTabTableBtn.addEventListener('click', () => switchRawTab('table'));
-      els.rawTabTextBtn.addEventListener('click', () => switchRawTab('text'));
+    const filterParts = [];
+    if (searchNameInput.value.trim()) filterParts.push(`Keyword: "${searchNameInput.value.trim()}"`);
+    if (selectedCategories.size > 0) filterParts.push(`Categories: ${Array.from(selectedCategories).join(", ")}`);
+    if (selectedTypes.size > 0) filterParts.push(`Types: ${Array.from(selectedTypes).join(", ")}`);
+    if (categorySearchInput.value.trim()) filterParts.push(`Keyword Filter: "${categorySearchInput.value.trim()}"`);
+    const filterSummary = filterParts.length ? filterParts.join(" | ") : "All";
+    const generatedAt = new Date().toLocaleString();
 
-      els.copyRawTextBtn.addEventListener('click', () => {
-        try {
-          const temp = document.createElement('textarea');
-          temp.value = state.rawFileText;
-          temp.style.position = 'fixed';
-          temp.style.opacity = '0';
-          document.body.appendChild(temp);
-          temp.select();
-          document.execCommand('copy');
-          document.body.removeChild(temp);
-          showToast('Raw text copied to clipboard.', 'success');
-        } catch (err) {
-          showToast('Could not copy raw text.', 'error');
-        }
-      });
+    const tableRowsHtml = currentFiltered
+      .map(r => `
+        <tr>
+          <td>${escapeHtml(r["Type"] || "")}</td>
+          <td>${escapeHtml(r["Category"] || "")}</td>
+          <td><strong>${escapeHtml(r["Substance (EN)"] || "")}</strong><br/>${escapeHtml(r["Substance (CN)"] || "")}</td>
+          <td>${escapeHtml(r["Product"] || "")}</td>
+          <td>${escapeHtml(r["Key Entries"] || "")}</td>
+          <td class="pre">${escapeHtml(r["Test Method"] || "")}</td>
+          <td>${escapeHtml(r["CN/HK Est. RMB"] || "")}<br/><strong>${escapeHtml(r["Est. Budget (USD)"] || "")}</strong></td>
+          <td class="pre">${escapeHtml(r["Standard Lead Time"] || "")}</td>
+          <td class="pre">${escapeHtml(r["Notes (EN)"] || "")}</td>
+        </tr>
+      `)
+      .join("");
 
-      els.resetAllBtn.addEventListener('click', resetAllData);
-      els.clearFiltersBtn.addEventListener('click', clearFilters);
+    const printWin = window.open("", "_blank");
+    if (!printWin) {
+      showToast("Please allow pop-ups to generate the PDF export.");
+      return;
+    }
 
-      els.searchInput.addEventListener('input', renderResults);
-      els.categoryKeywordInput.addEventListener('input', renderResults);
+    printWin.document.write(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AC Test Data Base V3 — Export</title>
+  <style>
+    @page { size: landscape; margin: 10mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      color: #0f172a;
+      margin: 0;
+      padding: 12px;
+      font-size: 8.5pt;
+    }
+    h1 { font-size: 14pt; margin: 0 0 4px 0; color: #041020; }
+    .meta {
+      font-size: 8pt;
+      color: #475569;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 6px;
+    }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 4px 6px;
+      text-align: left;
+      vertical-align: top;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    th { background-color: #07192f; color: #ffffff; font-size: 7.5pt; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f8fafc; }
+    .pre { white-space: pre-line; font-size: 7.5pt; }
+  </style>
+</head>
+<body>
+  <h1>AC Test Data Base V3 — Exported Results</h1>
+  <div class="meta">
+    <strong>Total Results:</strong> ${currentFiltered.length} &nbsp;|&nbsp;
+    <strong>Filters:</strong> ${escapeHtml(filterSummary)} &nbsp;|&nbsp;
+    <strong>Exported:</strong> ${escapeHtml(generatedAt)}
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 9%;">Type</th>
+        <th style="width: 8%;">Category</th>
+        <th style="width: 16%;">Substance / Restriction</th>
+        <th style="width: 7%;">Product</th>
+        <th style="width: 7%;">Entry</th>
+        <th style="width: 14%;">Test Method</th>
+        <th style="width: 10%;">RMB / USD</th>
+        <th style="width: 10%;">Lead Time</th>
+        <th style="width: 19%;">Practical Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${tableRowsHtml}
+    </tbody>
+  </table>
+  <script>
+    window.onload = function() {
+      window.focus();
+      window.print();
+    };
+  <\/script>
+</body>
+</html>`);
+    printWin.document.close();
+    showToast(`Opened PDF print view for ${currentFiltered.length} rows.`);
+  }
 
-      // Multi-select Type pill click delegation
-      els.typeFilterPills.addEventListener('click', (e) => {
-        const btn = e.target.closest('button[data-filter-type]');
-        if (!btn) return;
-        const val = btn.getAttribute('data-filter-type');
-        if (val === '__ALL__') {
-          state.selectedTypes.clear();
-        } else if (state.selectedTypes.has(val)) {
-          state.selectedTypes.delete(val);
-        } else {
-          state.selectedTypes.add(val);
-        }
-        renderFilterPills();
-        renderResults();
-      });
+  exportExcelBtn.addEventListener("click", exportSearchedToExcel);
+  exportPdfBtn.addEventListener("click", exportSearchedToPDF);
 
-      // Multi-select Category pill click delegation
-      els.categoryFilterPills.addEventListener('click', (e) => {
-        const btn = e.target.closest('button[data-filter-cat]');
-        if (!btn) return;
-        const val = btn.getAttribute('data-filter-cat');
-        if (val === '__ALL__') {
-          state.selectedCats.clear();
-        } else if (state.selectedCats.has(val)) {
-          state.selectedCats.delete(val);
-        } else {
-          state.selectedCats.add(val);
-        }
-        renderFilterPills();
-        renderResults();
-      });
-
-      // Supplier info visibility toggle (unchecked by default)
-      els.showSuppliersToggle.addEventListener('change', (e) => {
-        state.showSuppliers = Boolean(e.target.checked);
-        renderResults();
-      });
-
-      els.cardViewBtn.addEventListener('click', () => switchViewMode('cards'));
-      els.tableViewBtn.addEventListener('click', () => switchViewMode('table'));
-
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !els.rawDataModal.classList.contains('hidden')) {
-          closeRawDataModal();
-        }
-      });
-
-      // =========================================================================
-      // INITIALIZE & HYDRATE FROM INDEPENDENT STORAGE
-      // =========================================================================
-      async function initApp() {
-        const { data, source } = await loadPersistedState();
-        if (data && Array.isArray(data.records) && data.records.length > 0) {
-          state.records = data.records;
-          state.loadedFiles = Array.isArray(data.loadedFiles) ? data.loadedFiles : [];
-          state.rawHeaders = Array.isArray(data.rawHeaders) ? data.rawHeaders : [];
-          state.rawRows = Array.isArray(data.rawRows) ? data.rawRows : [];
-          state.rawFileText = data.rawFileText || '';
-          state.lastFileName = data.lastFileName || '';
-          state.lastImportMode = data.lastImportMode || 'RESTORED';
-          state.lastLoadedAt = data.lastLoadedAt || '';
-
-          els.viewRawBtn.disabled = !state.rawFileText && state.rawRows.length === 0;
-          els.showAllBtn.disabled = false;
-          els.storagePillText.textContent = `Local Storage (${source})`;
-
-          updateShowAllButton();
-          renderFilterPills();
-          updateStatusBanner();
-          renderResults();
-          showToast(`Restored ${state.records.length} records from local ${source}.`, 'info');
-        } else {
-          updateShowAllButton();
-          renderFilterPills();
-          updateStatusBanner();
-          renderResults();
-        }
-      }
-
-      initApp();
-    })();
-  </script>
+  // Initialize V3
+  (function init() {
+    syncLockUI();
+    if (!hasSavedPassword()) {
+      openModal("setup");
+    } else {
+      openModal("unlock");
+    }
+  })();
+</script>
 </body>
 </html>
